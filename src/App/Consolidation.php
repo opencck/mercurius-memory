@@ -170,9 +170,11 @@ final class Consolidation {
 
     /**
      * @param bool $force check even when memory has not changed since the last pass
+     * @param bool $answered the owner's command answers with the report: it is not told again, and the answer is the
+     *        delivery
      * @return string what was done, for the log or the owner's command
      */
-    public function run(bool $force = false): string {
+    public function run(bool $force = false, bool $answered = false): string {
         $started = hrtime(true);
         $facts = $this->store->active(self::FACTS);
         $count = count($facts);
@@ -244,7 +246,8 @@ final class Consolidation {
         $text = t('app.consolidation.pamyat_nochnaya_proverka') . implode("\n\n", $report);
         // spec: brief/memory.md#консолидация-dreaming — a finding counts as shown only once the report reached the owner; an
         //       undelivered pass is a failed one, so the next night looks again even if memory did not change
-        $delivered = ($this->tell)($text);
+        // spec: brief/memory.md#консолидация-dreaming — /dream answers with the report; told as well, it came twice
+        $delivered = $answered || ($this->tell)($text);
         if ($delivered) {
             foreach ($pending as [$kind, $a, $b]) {
                 $this->journal->shown($kind, $a, $b);
