@@ -52,8 +52,8 @@ final class MemoryContext {
      */
     public function core(string $scope = Audience::AGENT_OWNER): string {
         $parts = [];
-        $who = $scope === Audience::AGENT_OWNER ? t('app.memory_context.vladeltsa') : t('app.memory_context.sobesednika');
-        foreach ([self::PROFILE => t('app.memory_context.profil') . $who, self::SUMMARY => t('app.memory_context.tekuschie_dela')] as $section => $title) {
+        $whose = $scope === Audience::AGENT_OWNER ? t('app.memory_context.vladeltsa') : t('app.memory_context.sobesednika');
+        foreach ([self::PROFILE => t('app.memory_context.profil') . $whose, self::SUMMARY => t('app.memory_context.tekuschie_dela')] as $section => $title) {
             $text = trim($this->store->core(self::section($section, $scope)));
             if ($text !== '') {
                 $parts[] = $title . ":\n" . $text;
