@@ -7,7 +7,7 @@ namespace Mercurius\Memory\Domain;
 /**
  * The owner's probes of memory: a short list the guard asks every night.
  *
- * spec: brief/memory.md#пробы-владельца
+ * spec: brief/memory.md#пробы-владельца-агента
  */
 interface Probes {
     /** probes kept at most: the list is the owner's, read every night */

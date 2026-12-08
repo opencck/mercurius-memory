@@ -25,8 +25,8 @@ abstract class MemoryStoreContract extends AsyncTestCase {
     }
 
     public function testFactsAreFoundByKeysWithinTheirScope(): void {
-        $fact = $this->store->addFact($this->scope, Fact::KNOWLEDGE, 'Сервер pve-01 стоит в Хельсинки', ['сервер', 'pve-01', 'хельсинк'], 0.8, Fact::OWNER_SAID, null);
-        $this->store->addFact('chat:' . $this->scope, Fact::KNOWLEDGE, 'Другая область', ['сервер'], 0.8, Fact::OWNER_SAID, null);
+        $fact = $this->store->addFact($this->scope, Fact::KNOWLEDGE, 'Сервер pve-01 стоит в Хельсинки', ['сервер', 'pve-01', 'хельсинк'], 0.8, Fact::AGENT_OWNER_SAID, null);
+        $this->store->addFact('chat:' . $this->scope, Fact::KNOWLEDGE, 'Другая область', ['сервер'], 0.8, Fact::AGENT_OWNER_SAID, null);
 
         $found = $this->store->candidates([$this->scope], ['pve-01', 'нечто'], 10);
 
@@ -37,9 +37,9 @@ abstract class MemoryStoreContract extends AsyncTestCase {
     }
 
     public function testCandidatesAreTheFactsThatMatchMostNotTheNewest(): void {
-        $old = $this->store->addFact($this->scope, Fact::KNOWLEDGE, 'Сервер pve-01 стоит в Хельсинки', ['сервер', 'pve-01', 'хельсинк'], 0.8, Fact::OWNER_SAID, null);
+        $old = $this->store->addFact($this->scope, Fact::KNOWLEDGE, 'Сервер pve-01 стоит в Хельсинки', ['сервер', 'pve-01', 'хельсинк'], 0.8, Fact::AGENT_OWNER_SAID, null);
         for ($i = 0; $i < 5; $i++) {
-            $this->store->addFact($this->scope, Fact::KNOWLEDGE, 'Сервер номер ' . $i, ['сервер', 'номер', (string) $i], 0.8, Fact::OWNER_SAID, null);
+            $this->store->addFact($this->scope, Fact::KNOWLEDGE, 'Сервер номер ' . $i, ['сервер', 'номер', (string) $i], 0.8, Fact::AGENT_OWNER_SAID, null);
         }
 
         $found = $this->store->candidates([$this->scope], ['сервер', 'хельсинк'], 3, ['сервер' => 0.2, 'хельсинк' => 1.8]);
@@ -50,8 +50,8 @@ abstract class MemoryStoreContract extends AsyncTestCase {
     }
 
     public function testVectorsFollowTheKeys(): void {
-        $server = $this->store->addFact($this->scope, Fact::KNOWLEDGE, 'Сервер pve-01 в Хельсинки', ['сервер', 'pve-01', 'хельсинк'], 0.8, Fact::OWNER_SAID, null);
-        $coffee = $this->store->addFact($this->scope, Fact::KNOWLEDGE, 'Кофе без сахара', ['коф', 'сахар'], 0.8, Fact::OWNER_SAID, null);
+        $server = $this->store->addFact($this->scope, Fact::KNOWLEDGE, 'Сервер pve-01 в Хельсинки', ['сервер', 'pve-01', 'хельсинк'], 0.8, Fact::AGENT_OWNER_SAID, null);
+        $coffee = $this->store->addFact($this->scope, Fact::KNOWLEDGE, 'Кофе без сахара', ['коф', 'сахар'], 0.8, Fact::AGENT_OWNER_SAID, null);
         $query = Hrr::phasor(Hrr::query(['сервер', 'хельсинк']));
 
         $sims = $this->store->similarities([$server->id, $coffee->id], $query);
@@ -104,11 +104,11 @@ abstract class MemoryStoreContract extends AsyncTestCase {
 
     public function testEachVersionKeepsWhoMadeIt(): void {
         // spec: brief/memory.md#факты — the source of a version
-        $fact = $this->store->addFact($this->scope, Fact::KNOWLEDGE, 'было', ['было'], 0.5, Fact::OWNER_SAID, null);
+        $fact = $this->store->addFact($this->scope, Fact::KNOWLEDGE, 'было', ['было'], 0.5, Fact::AGENT_OWNER_SAID, null);
         $this->store->changeFact($fact->id, 'стало', ['стало'], 'уточнил', Fact::AGENT);
 
         self::assertSame(
-            [[1, 'было', Fact::OWNER_SAID], [2, 'стало', Fact::AGENT]],
+            [[1, 'было', Fact::AGENT_OWNER_SAID], [2, 'стало', Fact::AGENT]],
             array_map(static fn(array $v): array => [$v['version'], $v['text'], $v['source']], $this->store->versions($fact->id)),
         );
     }
@@ -172,7 +172,7 @@ abstract class MemoryStoreContract extends AsyncTestCase {
         $text = 'Подсказка к PIN ' . $this->scope;
         $added = $this->store->propose(Proposal::ADD, null, $this->scope, $text, 'r', null, null);
         $this->store->decide($added->id, Proposal::APPROVED);
-        $fact = $this->store->addFact($this->scope, Fact::KNOWLEDGE, $text, ['pin'], 0.8, Fact::OWNER_CONFIRMED, null);
+        $fact = $this->store->addFact($this->scope, Fact::KNOWLEDGE, $text, ['pin'], 0.8, Fact::AGENT_OWNER_CONFIRMED, null);
         $this->store->linkProposal($added->id, $fact->id);
         $this->store->setCard($added->id, '1', '10');
         $again = $this->store->propose(Proposal::ADD, null, $this->scope, $text, 'r', null, null);
@@ -186,8 +186,8 @@ abstract class MemoryStoreContract extends AsyncTestCase {
 
     public function testAMergeKeepsBothFactsAndTheirVersionsAndOutlivesTheForgottenOne(): void {
         // spec: brief/memory.md#слияние — the proposal names both facts and the versions shown; forgetting the second does not take it
-        $keep = $this->store->addFact($this->scope, Fact::KNOWLEDGE, 'Сервер pve-01 в Хельсинки', ['сервер'], 0.8, Fact::OWNER_SAID, null);
-        $drop = $this->store->addFact($this->scope, Fact::KNOWLEDGE, 'У pve-01 128 ГБ памяти', ['памят'], 0.8, Fact::OWNER_SAID, null);
+        $keep = $this->store->addFact($this->scope, Fact::KNOWLEDGE, 'Сервер pve-01 в Хельсинки', ['сервер'], 0.8, Fact::AGENT_OWNER_SAID, null);
+        $drop = $this->store->addFact($this->scope, Fact::KNOWLEDGE, 'У pve-01 128 ГБ памяти', ['памят'], 0.8, Fact::AGENT_OWNER_SAID, null);
         $merge = $this->store->propose(Proposal::MERGE, $keep->id, $this->scope, 'Сервер pve-01 в Хельсинки, 128 ГБ памяти', 'r', null, null, false, null, [], $drop->id, $keep->version, $drop->version);
 
         $read = $this->store->proposal($merge->id);

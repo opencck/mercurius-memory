@@ -20,7 +20,7 @@ use function Mercurius\Memory\t;
  * The owner's probes: a question memory must always answer with its fact. The guard asks each one every night; a probe
  * whose fact is gone or no longer found is told once, and once more only after it was found again and lost again.
  *
- * spec: brief/memory.md#пробы-владельца
+ * spec: brief/memory.md#пробы-владельца-агента
  */
 final class ProbesTest extends TestCase {
     private InMemoryMemoryStore $store;
@@ -37,7 +37,7 @@ final class ProbesTest extends TestCase {
     }
 
     private function add(string $text): Fact {
-        return $this->store->addFact('owner', Fact::KNOWLEDGE, $text, $this->analyzer->keys($text), 0.8, Fact::OWNER_SAID, null);
+        return $this->store->addFact('owner', Fact::KNOWLEDGE, $text, $this->analyzer->keys($text), 0.8, Fact::AGENT_OWNER_SAID, null);
     }
 
     private function guard(): LossGuard {

@@ -375,7 +375,7 @@ final class Consolidation {
                     // spec: brief/memory.md#постоянное-разрешение — a replacement the judge is sure of, said later and in the
                     //       owner's words, ends the old fact by itself when the owner allowed conflicts to be settled
                     if ($verdict->label === Verdict::SUPERSEDES && $verdict->newer !== null && $verdict->confidence >= self::AUTO_CONFIDENCE
-                        && $this->allows(SleepEdit::CONFLICT) && $new->updatedAt >= $old->updatedAt && in_array($new->provenance, [Fact::OWNER_SAID, Fact::OWNER_CONFIRMED], true)) {
+                        && $this->allows(SleepEdit::CONFLICT) && $new->updatedAt >= $old->updatedAt && in_array($new->provenance, [Fact::AGENT_OWNER_SAID, Fact::AGENT_OWNER_CONFIRMED], true)) {
                         $line = $this->endReplaced($new, $old);
                         if ($line !== null) {
                             $this->journal->shown('judged', min($a->id, $b->id), max($a->id, $b->id));

@@ -47,7 +47,7 @@ final class StandingPermissionTest extends TestCase {
         $this->edits = new InMemorySleepEdits();
     }
 
-    private function add(string $text, string $provenance = Fact::OWNER_SAID): Fact {
+    private function add(string $text, string $provenance = Fact::AGENT_OWNER_SAID): Fact {
         return $this->store->addFact('owner', Fact::KNOWLEDGE, $text, $this->analyzer->keys($text), 0.8, $provenance, null);
     }
 
@@ -109,7 +109,7 @@ final class StandingPermissionTest extends TestCase {
         self::assertCount(2, $this->store->active(10));
     }
 
-    public function testWithPermissionSleepEndsACopyByItselfAndTheOwnerUndoesIt(): void {
+    public function testWithPermissionSleepEndsACopyByItselfAndTheAgentOwnerUndoesIt(): void {
         $this->add('Владелец пьёт кофе без сахара по утрам');
         $copy = $this->add('Владелец пьёт кофе без сахара по утрам.');
         $this->allowed = [SleepEdit::COPY];
@@ -126,7 +126,7 @@ final class StandingPermissionTest extends TestCase {
         self::assertSame(sprintf(t('app.consolidation.undo_none'), 1), $sleep->undo(1), 'once');
     }
 
-    public function testASureReplacementInTheOwnersWordsEndsTheOldFactAndAnUnsureOneIsOnlyReported(): void {
+    public function testASureReplacementInTheAgentOwnersWordsEndsTheOldFactAndAnUnsureOneIsOnlyReported(): void {
         $old = $this->add('Владелец живёт в Москве');
         $new = $this->add('Владелец теперь живёт в Паттайе');
         $this->allowed = [SleepEdit::CONFLICT];

@@ -21,7 +21,7 @@ use function Mercurius\Memory\t;
  * asked too: a probe whose fact is gone or is no longer among the first found by its question is told once.
  *
  * spec: brief/memory.md#страж-потерь
- * spec: brief/memory.md#пробы-владельца
+ * spec: brief/memory.md#пробы-владельца-агента
  * ref: references/hermes-dreaming/skills/dreaming/scripts/dream.py@46d2f9e:L4779-L4902 (check_memory_loss) — more than
  *      25% of entries or characters gone, counted from 4 entries or 400 characters
  * ref: references/hermes-dreaming/skills/dreaming/scripts/dream.py@46d2f9e:L4756-L4776 (probe_found, check_probes) —

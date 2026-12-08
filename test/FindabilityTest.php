@@ -49,7 +49,7 @@ final class FindabilityTest extends TestCase {
     }
 
     private function add(string $text): Fact {
-        return $this->store->addFact('owner', Fact::KNOWLEDGE, $text, $this->analyzer->keys($text), 0.8, Fact::OWNER_SAID, null);
+        return $this->store->addFact('owner', Fact::KNOWLEDGE, $text, $this->analyzer->keys($text), 0.8, Fact::AGENT_OWNER_SAID, null);
     }
 
     private function night(): string {

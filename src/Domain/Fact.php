@@ -12,8 +12,8 @@ namespace Mercurius\Memory\Domain;
 final class Fact {
     public const KNOWLEDGE = 'knowledge';
 
-    public const OWNER_SAID = 'owner_said';
-    public const OWNER_CONFIRMED = 'owner_confirmed';
+    public const AGENT_OWNER_SAID = 'owner_said';
+    public const AGENT_OWNER_CONFIRMED = 'owner_confirmed';
     public const AGENT = 'agent';
     /** read from a tool result: a page, a file, a command */
     public const TOOL = 'tool';

@@ -35,7 +35,7 @@ final class Proposals {
     private const AGENT_TRUST = 0.6;
     /** the person said it in words: more than the agent's guess, less than the owner's yes on a card */
     private const SAID_TRUST = 0.7;
-    private const SOURCES = ['owner' => Fact::OWNER_SAID, 'inferred' => Fact::AGENT, 'tool' => Fact::TOOL];
+    private const SOURCES = ['owner' => Fact::AGENT_OWNER_SAID, 'inferred' => Fact::AGENT, 'tool' => Fact::TOOL];
     private const MAX_KEYWORDS = 10;
 
     /** @var list<Closure(Fact, list<array{string, string}>): void> */
@@ -75,10 +75,10 @@ final class Proposals {
             throw new InvalidArgumentException(t('app.proposals.zdes_pamyat_nedostupna'));
         }
         // spec: brief/memory.md#запись-сведения-о-людях-и-забывание — what is said about other people is kept only for the owner
-        if ($aboutPerson && !in_array(Audience::OWNER, $readable, true)) {
+        if ($aboutPerson && !in_array(Audience::AGENT_OWNER, $readable, true)) {
             throw new InvalidArgumentException(t('app.proposals.about_person_owner_only'));
         }
-        $scope = $aboutPerson ? Audience::OWNER : $readable[0];
+        $scope = $aboutPerson ? Audience::AGENT_OWNER : $readable[0];
         // spec: brief/memory.md#проекты-и-отношение-участника-к-проекту — a fact of the chat's active project
         if ($project) {
             $projects = array_values(array_filter($readable, static fn(string $s): bool => str_starts_with($s, 'project:')));
@@ -100,7 +100,7 @@ final class Proposals {
                     throw new InvalidArgumentException(t('app.proposals.takogo_fakta_zdes_net'));
                 }
                 $scope = $fact->scope;
-                if ($aboutPerson && $scope !== Audience::OWNER) {
+                if ($aboutPerson && $scope !== Audience::AGENT_OWNER) {
                     throw new InvalidArgumentException(t('app.proposals.about_person_owner_only'));
                 }
                 if ($kind === Proposal::CHANGE) {
@@ -112,13 +112,13 @@ final class Proposals {
                 break;
             case Proposal::PROFILE:
             case Proposal::SUMMARY:
-                if (!in_array(Audience::OWNER, $readable, true)) {
+                if (!in_array(Audience::AGENT_OWNER, $readable, true)) {
                     throw new InvalidArgumentException(t('app.proposals.profil_i_svodka_menyayutsya_tolko'));
                 }
                 // spec: brief/memory.md#профиль-и-сводка — one entry is added, replaced or removed; the card shows the result
-                $text = CoreEntries::apply($this->store->core(MemoryContext::section($kind, Audience::OWNER)), $edit, $oldText, $text);
+                $text = CoreEntries::apply($this->store->core(MemoryContext::section($kind, Audience::AGENT_OWNER)), $edit, $oldText, $text);
                 $this->check($text, $kind === Proposal::PROFILE ? self::PROFILE_MAX : self::SUMMARY_MAX);
-                $scope = Audience::OWNER;
+                $scope = Audience::AGENT_OWNER;
                 $factId = null;
                 break;
             default:
@@ -234,17 +234,17 @@ final class Proposals {
     private function apply(Proposal $proposal, bool $byAgent = false): bool {
         switch ($proposal->kind) {
             case Proposal::ADD:
-                $provenance = $byAgent ? ($proposal->provenance ?? Fact::AGENT) : Fact::OWNER_CONFIRMED;
+                $provenance = $byAgent ? ($proposal->provenance ?? Fact::AGENT) : Fact::AGENT_OWNER_CONFIRMED;
                 $trust = match ($provenance) {
-                    Fact::OWNER_CONFIRMED => self::CONFIRMED_TRUST,
-                    Fact::OWNER_SAID => self::SAID_TRUST,
+                    Fact::AGENT_OWNER_CONFIRMED => self::CONFIRMED_TRUST,
+                    Fact::AGENT_OWNER_SAID => self::SAID_TRUST,
                     default => self::AGENT_TRUST,
                 };
                 $fact = $this->store->addFact($proposal->scope, Fact::KNOWLEDGE, $proposal->text, $this->keys($proposal), $trust, $provenance, $proposal->runId, $proposal->keywords);
                 $this->store->linkProposal($proposal->id, $fact->id);
                 return true;
             case Proposal::CHANGE:
-                return $this->store->changeFact((int) $proposal->factId, $proposal->text, $this->keys($proposal), $proposal->reason, $byAgent ? ($proposal->provenance ?? Fact::AGENT) : Fact::OWNER_CONFIRMED, $proposal->keywords === [] ? null : $proposal->keywords) !== null;
+                return $this->store->changeFact((int) $proposal->factId, $proposal->text, $this->keys($proposal), $proposal->reason, $byAgent ? ($proposal->provenance ?? Fact::AGENT) : Fact::AGENT_OWNER_CONFIRMED, $proposal->keywords === [] ? null : $proposal->keywords) !== null;
             case Proposal::END:
                 return $this->store->endFact((int) $proposal->factId, $proposal->reason);
             case Proposal::FORGET:
@@ -273,7 +273,7 @@ final class Proposals {
             return false;
         }
         $keys = array_values(array_unique([...$this->analyzer->keys($proposal->text), ...$keep->keys, ...$drop->keys]));
-        if ($this->store->changeFact($keep->id, $proposal->text, $keys, $proposal->reason, Fact::OWNER_CONFIRMED, array_values(array_unique([...$keep->words, ...$drop->words]))) === null) {
+        if ($this->store->changeFact($keep->id, $proposal->text, $keys, $proposal->reason, Fact::AGENT_OWNER_CONFIRMED, array_values(array_unique([...$keep->words, ...$drop->words]))) === null) {
             return false;
         }
         return $this->forget($drop->id);

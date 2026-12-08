@@ -3,7 +3,7 @@
 [English](README.md) | **Русский** | [中文](README.cn.md)
 
 Память для агентов на AMPHP и PostgreSQL: факты с версиями, доверием и происхождением; вспоминание по ключам стемов,
-однокоренным словам и векторам HRR; предложения новых и изменённых фактов, которые решает владелец; слой ядра всегда в
+однокоренным словам и векторам HRR; предложения новых и изменённых фактов, которые решает владелец агента; слой ядра всегда в
 контексте; ночная проверка, которая находит повторы, противоречия и факты, переставшие помогать.
 
 Часть проекта [Меркурий (Mercurius)](https://github.com/opencck/mercurius) — автономного персонального агента. Пакет не зависит от приложения Меркурия и может использоваться отдельно.
@@ -17,7 +17,7 @@
 | Путь | Что там |
 |------|---------|
 | `src/Domain/` | `Fact`, `Proposal`, `MemoryStore` (узкий интерфейс хранилища), `TextAnalyzer` (ключи текста), `Hrr`, `ContentScreen` (что не может стать фактом) |
-| `src/App/` | `Recall`, `Proposals`, `CoreEntries`, `Consolidation`, `Corroboration`, `MemoryContext`, `Audience`, `Aliases` (таблица соответствий слов владельца) |
+| `src/App/` | `Recall`, `Proposals`, `CoreEntries`, `Consolidation`, `Corroboration`, `MemoryContext`, `Audience`, `Aliases` (таблица соответствий слов владельца агента) |
 | `src/Infrastructure/` | `PostgresMemoryStore`, `PostgresConsolidationJournal`, `PostgresAliasStore`; `InMemoryMemoryStore`, `InMemoryConsolidationJournal` и `InMemoryAliasStore` — для тестов и простых случаев |
 | `src/Testing/MemoryStoreContract.php` | Один контрактный тест для любого `MemoryStore`: унаследуйте его своим хранилищем |
 | `migrations/` | SQL таблиц памяти; каталог — `Migrations::directory()` |

@@ -34,7 +34,7 @@ final class EnrichmentTest extends TestCase {
     }
 
     private function add(string $text): Fact {
-        return $this->store->addFact('owner', Fact::KNOWLEDGE, $text, $this->analyzer->keys($text), 0.8, Fact::OWNER_SAID, null);
+        return $this->store->addFact('owner', Fact::KNOWLEDGE, $text, $this->analyzer->keys($text), 0.8, Fact::AGENT_OWNER_SAID, null);
     }
 
     /** @param \Closure(Fact, bool): ?array{list<string>, list<list<string>>} $say */
@@ -94,7 +94,7 @@ final class EnrichmentTest extends TestCase {
         self::assertContains($fact->id, self::ids((new Recall($this->store, $this->analyzer))->find('где гипервизор', ['owner'])), 'keyed again with its words');
     }
 
-    public function testTranslationsWaitForTheOwnerAndAChangedTextIsLookedAtAgain(): void {
+    public function testTranslationsWaitForTheAgentOwnerAndAChangedTextIsLookedAtAgain(): void {
         $fact = $this->add('Сервер pve-01 стоит в Хельсинки');
         $say = static fn(Fact $f, bool $translate): array => [$translate ? ['гипервизор', 'hypervisor'] : ['гипервизор'], []];
         $enrichment = $this->enrichment($say);

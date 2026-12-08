@@ -50,9 +50,9 @@ final class MemoryContext {
      *
      * spec: brief/participants.md#несколько-пользователей — each user has their own layered memory
      */
-    public function core(string $scope = Audience::OWNER): string {
+    public function core(string $scope = Audience::AGENT_OWNER): string {
         $parts = [];
-        $who = $scope === Audience::OWNER ? t('app.memory_context.vladeltsa') : t('app.memory_context.sobesednika');
+        $who = $scope === Audience::AGENT_OWNER ? t('app.memory_context.vladeltsa') : t('app.memory_context.sobesednika');
         foreach ([self::PROFILE => t('app.memory_context.profil') . $who, self::SUMMARY => t('app.memory_context.tekuschie_dela')] as $section => $title) {
             $text = trim($this->store->core(self::section($section, $scope)));
             if ($text !== '') {
@@ -64,6 +64,6 @@ final class MemoryContext {
 
     /** The section of layer 1 for a scope: the owner keeps the plain names. */
     public static function section(string $section, string $scope): string {
-        return $scope === Audience::OWNER ? $section : $section . '@' . $scope;
+        return $scope === Audience::AGENT_OWNER ? $section : $section . '@' . $scope;
     }
 }

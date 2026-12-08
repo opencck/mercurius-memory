@@ -34,7 +34,7 @@ final class MergeTest extends TestCase {
     }
 
     private function add(string $text, string $scope = 'owner'): Fact {
-        return $this->store->addFact($scope, Fact::KNOWLEDGE, $text, $this->analyzer->keys($text), 0.8, Fact::OWNER_SAID, null);
+        return $this->store->addFact($scope, Fact::KNOWLEDGE, $text, $this->analyzer->keys($text), 0.8, Fact::AGENT_OWNER_SAID, null);
     }
 
     public function testTheGuardRefusesALostOrAddedNumberAGrowthAndAnotherScript(): void {
@@ -75,7 +75,7 @@ final class MergeTest extends TestCase {
         self::assertSame('Сервер pve-01 стоит в Хельсинки, 128 ГБ памяти', $kept->text);
         self::assertSame($keep->version + 1, $kept->version);
         $versions = $this->store->versions($keep->id);
-        self::assertSame(Fact::OWNER_CONFIRMED, end($versions)['source'] ?? null);
+        self::assertSame(Fact::AGENT_OWNER_CONFIRMED, end($versions)['source'] ?? null);
         foreach ($drop->keys as $key) {
             self::assertContains($key, $kept->keys, 'what found the forgotten fact finds the kept one');
         }

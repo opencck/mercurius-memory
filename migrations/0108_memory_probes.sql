@@ -1,5 +1,5 @@
 -- The owner's probes of memory: a question memory must always answer with its fact; the guard asks them every night.
--- spec: brief/memory.md#пробы-владельца
+-- spec: brief/memory.md#пробы-владельца-агента
 CREATE TABLE memory_probes (
     id bigserial PRIMARY KEY,
     question text NOT NULL,

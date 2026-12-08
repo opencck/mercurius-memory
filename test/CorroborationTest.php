@@ -21,7 +21,7 @@ final class CorroborationTest extends TestCase {
         return 1_763_337_600 + $day * self::DAY + $hour * 3600; // 2025-11-17 00:00 UTC
     }
 
-    public function testDaysAreCountedByTwoSharedWordsInTheOwnersOwnWords(): void {
+    public function testDaysAreCountedByTwoSharedWordsInTheAgentOwnersOwnWords(): void {
         $days = (new Corroboration(new TextAnalyzer()))->days('Бэкапы базы делаются каждую ночь', [
             ['бэкапы базы ночью опять упали?', self::moment(0)],
             ['напомни про бэкап базы', self::moment(0, 18)],
@@ -43,7 +43,7 @@ final class CorroborationTest extends TestCase {
         self::assertSame(1, $days);
     }
 
-    public function testDaysAreTheOwnersLocalDays(): void {
+    public function testDaysAreTheAgentOwnersLocalDays(): void {
         $corroboration = new Corroboration(new TextAnalyzer());
         $lines = [['кофе без сахара, как всегда', self::moment(0, 22)], ['кофе без сахара', self::moment(1, 1)]];
 

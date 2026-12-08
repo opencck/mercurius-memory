@@ -47,7 +47,7 @@ final class PlaceSleepTest extends TestCase {
     }
 
     private function add(string $scope, string $text): Fact {
-        return $this->store->addFact($scope, Fact::KNOWLEDGE, $text, $this->analyzer->keys($text), 0.8, Fact::OWNER_SAID, null);
+        return $this->store->addFact($scope, Fact::KNOWLEDGE, $text, $this->analyzer->keys($text), 0.8, Fact::AGENT_OWNER_SAID, null);
     }
 
     /** @param list<array{string, list<string>}> $notes what the model writes for a place */

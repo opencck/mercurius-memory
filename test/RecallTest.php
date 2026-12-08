@@ -31,7 +31,7 @@ final class RecallTest extends TestCase {
     }
 
     private function add(string $scope, string $text, float $trust = 0.8): Fact {
-        return $this->store->addFact($scope, Fact::KNOWLEDGE, $text, $this->analyzer->keys($text), $trust, Fact::OWNER_SAID, null);
+        return $this->store->addFact($scope, Fact::KNOWLEDGE, $text, $this->analyzer->keys($text), $trust, Fact::AGENT_OWNER_SAID, null);
     }
 
     /**
@@ -58,7 +58,7 @@ final class RecallTest extends TestCase {
      * spec: brief/memory.md#факты — the name of the owner or of the one who writes is in many messages ("Сергей просил…"):
      * by itself it brings none of their facts; a question about them still finds their facts by its words
      */
-    public function testTheNameOfTheOwnerOrTheWriterBringsNothingByItself(): void {
+    public function testTheNameOfTheAgentOwnerOrTheWriterBringsNothingByItself(): void {
         $this->add('owner', 'Сергей живёт в Паттайе', 0.9);
         $this->add('owner', 'Сергей любит горький шоколад', 0.8);
 

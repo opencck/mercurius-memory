@@ -10,16 +10,16 @@ namespace Mercurius\Memory\App;
  * spec: brief/participants.md#контекст-по-месту-и-аудитории — the owner's facts never reach a group or another member
  */
 final class Audience {
-    public const OWNER = 'owner';
+    public const AGENT_OWNER = 'owner';
 
     /**
      * @param int|null $projectId the active project of the chat, when the member may see it: its facts are read
      *                            here too (spec: brief/memory.md#проекты-и-отношение-участника-к-проекту)
      * @return list<string> scopes readable here; the first one is where new facts of this place go
      */
-    public static function scopes(bool $owner, int $memberId, string $channel, string $chatId, bool $privateChat, ?int $projectId = null): array {
+    public static function scopes(bool $agentOwner, int $memberId, string $channel, string $chatId, bool $privateChat, ?int $projectId = null): array {
         $chat = self::chat($channel, $chatId);
-        $scopes = !$privateChat ? [$chat] : ($owner ? [self::OWNER, $chat] : [self::member($memberId), $chat]);
+        $scopes = !$privateChat ? [$chat] : ($agentOwner ? [self::AGENT_OWNER, $chat] : [self::member($memberId), $chat]);
         if ($projectId !== null) {
             // spec: brief/memory.md#проекты-и-отношение-участника-к-проекту — in a group or a topic of a project a new
             //       fact is the project's; a private chat keeps the person's own memory first

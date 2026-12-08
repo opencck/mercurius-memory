@@ -23,7 +23,7 @@ final class AliasesTest extends TestCase {
     public function testAGroupFindsAFactByAnotherWord(): void {
         $memory = new InMemoryMemoryStore();
         $analyzer = new TextAnalyzer();
-        $fact = $memory->addFact('owner', Fact::KNOWLEDGE, 'Кластер прокс живёт в стойке у окна', $analyzer->keys('Кластер прокс живёт в стойке у окна'), 0.8, Fact::OWNER_SAID, null);
+        $fact = $memory->addFact('owner', Fact::KNOWLEDGE, 'Кластер прокс живёт в стойке у окна', $analyzer->keys('Кластер прокс живёт в стойке у окна'), 0.8, Fact::AGENT_OWNER_SAID, null);
         $recall = new Recall($memory, $analyzer);
         $before = $recall->find('где стоит proxmox', ['owner']);
         self::assertSame([], $before, 'no stem or table joins the two words');
@@ -63,7 +63,7 @@ final class AliasesTest extends TestCase {
         $analyzer = new TextAnalyzer();
         $aliases = new Aliases(new InMemoryAliasStore(), $analyzer, $memory, new ContentScreen());
         $aliases->add(['прокс', 'proxmox'], null);
-        $memory->addFact('owner', Fact::KNOWLEDGE, 'Кластер прокс в стойке', $analyzer->keys('Кластер прокс в стойке'), 0.8, Fact::OWNER_SAID, null);
+        $memory->addFact('owner', Fact::KNOWLEDGE, 'Кластер прокс в стойке', $analyzer->keys('Кластер прокс в стойке'), 0.8, Fact::AGENT_OWNER_SAID, null);
 
         self::assertTrue($aliases->remove(1)[0]);
 

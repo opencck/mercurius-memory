@@ -7,7 +7,7 @@ namespace Mercurius\Memory\Domain;
 /**
  * A question memory must always answer with its fact, set by the owner.
  *
- * spec: brief/memory.md#пробы-владельца
+ * spec: brief/memory.md#пробы-владельца-агента
  */
 final class Probe {
     public function __construct(
