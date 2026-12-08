@@ -44,7 +44,7 @@ final class ProposalsTest extends TestCase {
 
     public function testChangeEndAndForgetNeedAReadableFact(): void {
         $own = $this->store->addFact('owner', Fact::KNOWLEDGE, 'старое', ['стар'], 0.8, Fact::OWNER_SAID, null);
-        $foreign = $this->store->addFact('principal:9', Fact::KNOWLEDGE, 'чужое', ['чуж'], 0.8, Fact::OWNER_SAID, null);
+        $foreign = $this->store->addFact('member:9', Fact::KNOWLEDGE, 'чужое', ['чуж'], 0.8, Fact::OWNER_SAID, null);
 
         $change = $this->proposals->propose(Proposal::CHANGE, $own->id, 'новое', 'уточнение', ['owner'], null, null);
         $this->proposals->decide($change->id, true);
@@ -119,7 +119,7 @@ final class ProposalsTest extends TestCase {
         $this->proposals->decide($profile->id, true);
         self::assertSame(trim(str_repeat('профиль ', 200)), $this->store->core('profile'));
 
-        foreach ([[Proposal::SUMMARY, ['principal:7', 'chat:t:2'], 'сводка'], [Proposal::PROFILE, ['owner'], str_repeat('я', Proposals::PROFILE_MAX + 1)]] as [$kind, $scopes, $text]) {
+        foreach ([[Proposal::SUMMARY, ['member:7', 'chat:t:2'], 'сводка'], [Proposal::PROFILE, ['owner'], str_repeat('я', Proposals::PROFILE_MAX + 1)]] as [$kind, $scopes, $text]) {
             try {
                 $this->proposals->propose($kind, null, $text, 'x', $scopes, null, null);
                 self::fail('refused: ' . $kind);

@@ -68,7 +68,7 @@ final class Proposals {
      * @param list<string> $keywords words to find the fact by, besides its own (synonyms, loans, names)
      * @throws InvalidArgumentException with the reason to show the model
      */
-    public function propose(string $kind, ?int $factId, string $text, string $reason, array $readable, ?int $principalId, ?int $runId, bool $aboutPerson = false, string $edit = 'all', string $oldText = '', bool $project = false, string $source = '', array $keywords = [], bool $bySleep = false): Proposal {
+    public function propose(string $kind, ?int $factId, string $text, string $reason, array $readable, ?int $memberId, ?int $runId, bool $aboutPerson = false, string $edit = 'all', string $oldText = '', bool $project = false, string $source = '', array $keywords = [], bool $bySleep = false): Proposal {
         $text = trim($text);
         $reason = trim($reason);
         if ($readable === []) {
@@ -142,7 +142,7 @@ final class Proposals {
         }
         // spec: brief/memory.md#постоянное-разрешение — a card of sleep is marked as sleep's: it goes to the owner and may be allowed for good
         $provenance = $bySleep ? Proposal::SLEEP : ($source === '' ? null : self::SOURCES[$source]);
-        $proposal = $this->store->propose($kind, $kind === Proposal::ADD ? null : $factId, $scope, $text, mb_substr($reason, 0, 500), $principalId, $runId, $aboutPerson, $provenance, $keywords);
+        $proposal = $this->store->propose($kind, $kind === Proposal::ADD ? null : $factId, $scope, $text, mb_substr($reason, 0, 500), $memberId, $runId, $aboutPerson, $provenance, $keywords);
         if ($kind !== Proposal::ADD) {
             return $proposal;
         }

@@ -21,7 +21,7 @@ use function Mercurius\Memory\t;
  */
 final class PostgresMemoryStore implements MemoryStore {
     private const FACT = 'id, scope, category, text, array_to_json(keys)::text AS keys, trust::float8 AS trust, provenance, status, version, extract(epoch FROM updated_at)::bigint AS updated, array_to_json(words)::text AS words, enriched';
-    private const PROPOSAL = 'id, kind, fact_id, scope, text, reason, status, principal_id, run_id, about_person, extract(epoch FROM created_at)::bigint AS created_epoch, provenance, array_to_json(keywords)::text AS keywords, merge_with, fact_version, merge_version';
+    private const PROPOSAL = 'id, kind, fact_id, scope, text, reason, status, member_id, run_id, about_person, extract(epoch FROM created_at)::bigint AS created_epoch, provenance, array_to_json(keywords)::text AS keywords, merge_with, fact_version, merge_version';
 
     public function __construct(private readonly PostgresLink $db) {}
 
@@ -329,10 +329,10 @@ final class PostgresMemoryStore implements MemoryStore {
         return $this->db->execute('SELECT 1 AS found FROM fact_tombstones WHERE hmac = ?', [$fingerprint])->fetchRow() !== null;
     }
 
-    public function propose(string $kind, ?int $factId, string $scope, string $text, string $reason, ?int $principalId, ?int $runId, bool $aboutPerson = false, ?string $provenance = null, array $keywords = [], ?int $mergeWith = null, ?int $factVersion = null, ?int $mergeVersion = null): Proposal {
+    public function propose(string $kind, ?int $factId, string $scope, string $text, string $reason, ?int $memberId, ?int $runId, bool $aboutPerson = false, ?string $provenance = null, array $keywords = [], ?int $mergeWith = null, ?int $factVersion = null, ?int $mergeVersion = null): Proposal {
         $row = $this->db->execute(
-            'INSERT INTO memory_proposals (kind, fact_id, scope, text, reason, principal_id, run_id, about_person, provenance, keywords, merge_with, fact_version, merge_version) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?::text[], ?, ?, ?) RETURNING ' . self::PROPOSAL,
-            [$kind, $factId, $scope, $text, $reason, $principalId, $runId, $aboutPerson, $provenance, $keywords, $mergeWith, $factVersion, $mergeVersion],
+            'INSERT INTO memory_proposals (kind, fact_id, scope, text, reason, member_id, run_id, about_person, provenance, keywords, merge_with, fact_version, merge_version) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?::text[], ?, ?, ?) RETURNING ' . self::PROPOSAL,
+            [$kind, $factId, $scope, $text, $reason, $memberId, $runId, $aboutPerson, $provenance, $keywords, $mergeWith, $factVersion, $mergeVersion],
         )->fetchRow() ?? throw new UnexpectedValueException('Proposal was not created');
         return self::proposal_($row);
     }
@@ -547,7 +547,7 @@ final class PostgresMemoryStore implements MemoryStore {
             self::str($row, 'text'),
             self::str($row, 'reason'),
             self::str($row, 'status'),
-            isset($row['principal_id']) ? self::int($row, 'principal_id') : null,
+            isset($row['member_id']) ? self::int($row, 'member_id') : null,
             isset($row['run_id']) ? self::int($row, 'run_id') : null,
             ($row['about_person'] ?? false) === true,
             isset($row['created_epoch']) && is_int($row['created_epoch']) ? $row['created_epoch'] : null,

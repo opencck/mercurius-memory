@@ -31,7 +31,7 @@ final class Fact {
      */
     public function __construct(
         public readonly int $id,
-        /** owner | principal:<id> | chat:<id> */
+        /** owner | member:<id> | chat:<id> */
         public readonly string $scope,
         public readonly string $category,
         public readonly string $text,

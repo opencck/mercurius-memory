@@ -234,9 +234,9 @@ final class InMemoryMemoryStore implements MemoryStore {
         return isset($this->tombstones[$fingerprint]);
     }
 
-    public function propose(string $kind, ?int $factId, string $scope, string $text, string $reason, ?int $principalId, ?int $runId, bool $aboutPerson = false, ?string $provenance = null, array $keywords = [], ?int $mergeWith = null, ?int $factVersion = null, ?int $mergeVersion = null): Proposal {
+    public function propose(string $kind, ?int $factId, string $scope, string $text, string $reason, ?int $memberId, ?int $runId, bool $aboutPerson = false, ?string $provenance = null, array $keywords = [], ?int $mergeWith = null, ?int $factVersion = null, ?int $mergeVersion = null): Proposal {
         $id = $this->nextProposal++;
-        return $this->proposals[$id] = new Proposal($id, $kind, $factId, $scope, $text, $reason, Proposal::PENDING, $principalId, $runId, $aboutPerson, time(), $provenance, $keywords, $mergeWith, $factVersion, $mergeVersion);
+        return $this->proposals[$id] = new Proposal($id, $kind, $factId, $scope, $text, $reason, Proposal::PENDING, $memberId, $runId, $aboutPerson, time(), $provenance, $keywords, $mergeWith, $factVersion, $mergeVersion);
     }
 
     public function proposal(int $id): ?Proposal {

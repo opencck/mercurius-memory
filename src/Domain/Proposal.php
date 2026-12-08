@@ -34,7 +34,7 @@ final class Proposal {
         public readonly string $text,
         public readonly string $reason,
         public readonly string $status,
-        public readonly ?int $principalId,
+        public readonly ?int $memberId,
         public readonly ?int $runId,
         /** the fact is about another person: it goes only to the owner's memory, the card says so */
         public readonly bool $aboutPerson = false,
@@ -55,7 +55,7 @@ final class Proposal {
     public function with(?string $status = null, ?int $factId = null, bool $clearMerge = false): self {
         return new self(
             $this->id, $this->kind, $factId ?? $this->factId, $this->scope, $this->text, $this->reason, $status ?? $this->status,
-            $this->principalId, $this->runId, $this->aboutPerson, $this->createdAt, $this->provenance, $this->keywords,
+            $this->memberId, $this->runId, $this->aboutPerson, $this->createdAt, $this->provenance, $this->keywords,
             $clearMerge ? null : $this->mergeWith, $this->factVersion, $this->mergeVersion,
         );
     }

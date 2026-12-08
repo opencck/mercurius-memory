@@ -21,7 +21,7 @@ abstract class MemoryStoreContract extends AsyncTestCase {
 
     protected function setUp(): void {
         parent::setUp();
-        $this->scope = 'principal:' . random_int(100_000, 999_999_999);
+        $this->scope = 'member:' . random_int(100_000, 999_999_999);
     }
 
     public function testFactsAreFoundByKeysWithinTheirScope(): void {

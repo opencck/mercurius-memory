@@ -160,10 +160,10 @@ final class RecallTest extends TestCase {
     }
 
     public function testOtherScopesAreNotSeen(): void {
-        $this->add('principal:7', 'Гость любит зелёный чай');
+        $this->add('member:7', 'Гость любит зелёный чай');
 
         self::assertSame([], $this->recall->find('какой чай любит гость', ['owner']));
-        self::assertSame(['Гость любит зелёный чай'], self::texts($this->recall->find('какой чай любит гость', ['principal:7'])));
+        self::assertSame(['Гость любит зелёный чай'], self::texts($this->recall->find('какой чай любит гость', ['member:7'])));
     }
 
     public function testBudgetKeepsWholeLines(): void {
