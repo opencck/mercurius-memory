@@ -12,7 +12,7 @@ final class AudienceTest extends TestCase {
         self::assertSame(['owner', 'chat:telegram:5'], Audience::scopes(true, 1, 'telegram', '5', true));
     }
 
-    public function testOtherParticipantSeesOnlyTheirOwn(): void {
+    public function testOtherMemberSeesOnlyTheirOwn(): void {
         self::assertSame(['member:7', 'chat:telegram:9'], Audience::scopes(false, 7, 'telegram', '9', true));
     }
 

@@ -15,7 +15,7 @@ interface AliasStore {
 
     /**
      * @param list<string> $words
-     * @param int|null $by who added it: a participant; null — the owner by command
+     * @param int|null $by who added it: a member; null — the owner by command
      * @return int the number of the new group
      */
     public function add(array $words, ?int $by): int;

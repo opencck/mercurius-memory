@@ -45,7 +45,7 @@ final class MemoryContext {
     }
 
     /**
-     * Layer 1: the profile and the summary of what is going on — the owner's, or a participant's own in their private
+     * Layer 1: the profile and the summary of what is going on — the owner's, or a member's own in their private
      * chat; '' while both are empty.
      *
      * spec: brief/participants.md#несколько-пользователей — each user has their own layered memory
