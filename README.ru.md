@@ -6,9 +6,9 @@
 однокоренным словам и векторам HRR; предложения новых и изменённых фактов, которые решает владелец агента; слой ядра всегда в
 контексте; ночная проверка, которая находит повторы, противоречия и факты, переставшие помогать.
 
-Часть проекта [Меркурий (Mercurius)](https://github.com/opencck/mercurius) — автономного персонального агента. Компонент не зависит от приложения Меркурия и может использоваться отдельно.
+Часть проекта [Меркуриус (Меркурий, Mercurius)](https://github.com/opencck/mercurius) — автономного персонального агента. Компонент не зависит от приложения Меркуриуса и может использоваться отдельно.
 
-**Статус:** используется Меркурием.
+**Статус:** используется Меркуриусом.
 
 **Стек:** PHP 8.2+, AMPHP v3, `amphp/postgres`, PostgreSQL 17 с `pgvector`, `wamania/php-stemmer`.
 
@@ -33,8 +33,8 @@ use Mercurius\Memory\Domain\TextAnalyzer;
 use Mercurius\Memory\Infrastructure\PostgresMemoryStore;
 
 $store = new PostgresMemoryStore($postgres);
-$keys = (new TextAnalyzer())->keys('Владелец пьёт чай без сахара');
-$fact = $store->addFact('owner', 'knowledge', 'Владелец пьёт чай без сахара', $keys, 0.8, 'owner_said', null);
+$keys = (new TextAnalyzer())->keys('Анна пьёт чай без сахара');
+$fact = $store->addFact('owner', 'knowledge', 'Анна пьёт чай без сахара', $keys, 0.8, 'owner_said', null);
 ```
 
 Тексты — на английском; свои задаются один раз: `Mercurius\Memory\Texts::translateWith(fn(string $key): string => ...)`.

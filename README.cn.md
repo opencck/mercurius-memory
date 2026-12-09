@@ -4,7 +4,7 @@
 
 > 本文由模型翻译，尚未经人工审校；如有出入，以英文版为准。
 
-面向 AMPHP 智能体、基于 PostgreSQL 的记忆：带版本、可信度和来源的事实；按词干键、同根词和 HRR 向量召回；由所有者裁决的新增或修改事实的提案；始终在上下文中的核心层；以及每晚的整合，用于找出重复、矛盾和已不再有用的事实。
+面向 AMPHP 智能体、基于 PostgreSQL 的记忆：带版本、可信度和来源的事实；按词干键、同根词和 HRR 向量召回；由智能体所有者裁决的新增或修改事实的提案；始终在上下文中的核心层；以及每晚的整合，用于找出重复、矛盾和已不再有用的事实。
 
 属于 [Mercurius](https://github.com/opencck/mercurius)——一个自主的个人智能体。该软件包不依赖 Mercurius 应用，可以单独使用。
 
@@ -32,8 +32,8 @@ use Mercurius\Memory\Domain\TextAnalyzer;
 use Mercurius\Memory\Infrastructure\PostgresMemoryStore;
 
 $store = new PostgresMemoryStore($postgres);
-$keys = (new TextAnalyzer())->keys('The owner drinks tea without sugar');
-$fact = $store->addFact('owner', 'knowledge', 'The owner drinks tea without sugar', $keys, 0.8, 'owner_said', null);
+$keys = (new TextAnalyzer())->keys('Anna drinks tea without sugar');
+$fact = $store->addFact('owner', 'knowledge', 'Anna drinks tea without sugar', $keys, 0.8, 'owner_said', null);
 ```
 
 文本为英文；可一次性提供你自己的：`Mercurius\Memory\Texts::translateWith(fn(string $key): string => ...)`。

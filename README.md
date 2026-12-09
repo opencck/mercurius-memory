@@ -3,7 +3,7 @@
 **English** | [Русский](README.ru.md) | [中文](README.cn.md)
 
 Memory for AMPHP agents on PostgreSQL: facts with versions, trust and provenance; recall by stemmed keys, words of one
-root and HRR vectors; proposals of new or changed facts that the owner decides; a core layer always in context; a
+root and HRR vectors; proposals of new or changed facts that the agent owner decides; a core layer always in context; a
 nightly consolidation that finds duplicates, contradictions and facts that stopped helping.
 
 Part of [Mercurius](https://github.com/opencck/mercurius) — an autonomous personal agent. The package does not depend on the Mercurius application and can be used on its own.
@@ -33,8 +33,8 @@ use Mercurius\Memory\Domain\TextAnalyzer;
 use Mercurius\Memory\Infrastructure\PostgresMemoryStore;
 
 $store = new PostgresMemoryStore($postgres);
-$keys = (new TextAnalyzer())->keys('The owner drinks tea without sugar');
-$fact = $store->addFact('owner', 'knowledge', 'The owner drinks tea without sugar', $keys, 0.8, 'owner_said', null);
+$keys = (new TextAnalyzer())->keys('Anna drinks tea without sugar');
+$fact = $store->addFact('owner', 'knowledge', 'Anna drinks tea without sugar', $keys, 0.8, 'owner_said', null);
 ```
 
 Texts are English; give your own once: `Mercurius\Memory\Texts::translateWith(fn(string $key): string => ...)`.
