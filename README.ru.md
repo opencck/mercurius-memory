@@ -12,7 +12,7 @@
 
 **Стек:** PHP 8.2+, AMPHP v3, `amphp/postgres`, PostgreSQL 17 с `pgvector`, `wamania/php-stemmer`.
 
-## Устройство
+## Как устроено
 
 | Путь | Что там |
 |------|---------|
