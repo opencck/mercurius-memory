@@ -11,14 +11,14 @@ use function Mercurius\Memory\t;
 /**
  * What memory adds to a run: layer 1 for the system prompt and the facts that answer the message.
  *
- * spec: brief/memory.md#профиль-и-сводка — layer 1 is always in context for the owner; facts come before the turn
+ * spec: brief/memory.md#профиль-участника-и-текущие-дела — layer 1 is always in context for the owner; facts come before the turn
  * ref: references/hermes-agent/agent/turn_context.py@e96221fa:L125-L136 (compose_user_api_content) — recalled memory
  *      goes after the user's text, marked as reference data, and is kept in the message so the next turn replays the
  *      same bytes; here it is kept in the transcript
  */
 final class MemoryContext {
-    public const PROFILE = 'profile';
-    public const SUMMARY = 'summary';
+    public const PROFILE = 'member_profile';
+    public const SUMMARY = 'core_summary';
 
     public function __construct(
         private readonly MemoryStore $store,

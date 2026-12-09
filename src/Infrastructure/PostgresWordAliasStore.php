@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace Mercurius\Memory\Infrastructure;
 
 use Amp\Postgres\PostgresLink;
-use Mercurius\Memory\Domain\AliasStore;
+use Mercurius\Memory\Domain\WordAliasStore;
 
-final class PostgresAliasStore implements AliasStore {
+final class PostgresWordAliasStore implements WordAliasStore {
     public function __construct(private readonly PostgresLink $db) {}
 
     public function groups(): array {
         $groups = [];
-        foreach ($this->db->query('SELECT id, array_to_json(words)::text AS words FROM memory_aliases ORDER BY id') as $row) {
+        foreach ($this->db->query('SELECT id, array_to_json(words)::text AS words FROM word_aliases ORDER BY id') as $row) {
             $id = $row['id'] ?? null;
             $raw = $row['words'] ?? null;
             /** @var mixed $words */
@@ -32,16 +32,16 @@ final class PostgresAliasStore implements AliasStore {
     }
 
     public function add(array $words, ?int $by): int {
-        $row = $this->db->execute('INSERT INTO memory_aliases (words, added_by) VALUES (?::text[], ?) RETURNING id', [$words, $by])->fetchRow();
+        $row = $this->db->execute('INSERT INTO word_aliases (words, added_by) VALUES (?::text[], ?) RETURNING id', [$words, $by])->fetchRow();
         $id = $row['id'] ?? null;
         return is_int($id) ? $id : 0;
     }
 
     public function replace(int $id, array $words): bool {
-        return $this->db->execute('UPDATE memory_aliases SET words = ?::text[] WHERE id = ?', [$words, $id])->getRowCount() > 0;
+        return $this->db->execute('UPDATE word_aliases SET words = ?::text[] WHERE id = ?', [$words, $id])->getRowCount() > 0;
     }
 
     public function remove(int $id): bool {
-        return $this->db->execute('DELETE FROM memory_aliases WHERE id = ?', [$id])->getRowCount() > 0;
+        return $this->db->execute('DELETE FROM word_aliases WHERE id = ?', [$id])->getRowCount() > 0;
     }
 }

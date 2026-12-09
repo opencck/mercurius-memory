@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Mercurius\Memory\Infrastructure;
 
-use Mercurius\Memory\Domain\AliasStore;
+use Mercurius\Memory\Domain\WordAliasStore;
 
-final class InMemoryAliasStore implements AliasStore {
+final class InMemoryWordAliasStore implements WordAliasStore {
     /** @var array<int, list<string>> */
     private array $groups = [];
     private int $next = 1;

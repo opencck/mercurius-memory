@@ -7,11 +7,11 @@ namespace Mercurius\Memory\Test;
 use Mercurius\Memory\App\Consolidation;
 use Mercurius\Memory\App\Enrichment;
 use Mercurius\Memory\App\Findability;
-use Mercurius\Memory\App\Proposals;
+use Mercurius\Memory\App\MemoryProposals;
 use Mercurius\Memory\App\Recall;
 use Mercurius\Memory\Domain\ContentScreen;
 use Mercurius\Memory\Domain\Fact;
-use Mercurius\Memory\Domain\Proposal;
+use Mercurius\Memory\Domain\MemoryProposal;
 use Mercurius\Memory\Domain\SleepEnricher;
 use Mercurius\Memory\Domain\SleepQuestions;
 use Mercurius\Memory\Domain\TextAnalyzer;
@@ -54,7 +54,7 @@ final class FindabilityTest extends TestCase {
 
     private function night(): string {
         $test = $this;
-        $consolidation = new Consolidation($this->store, new Proposals($this->store, $this->analyzer, new ContentScreen(), 'k'), new InMemoryConsolidationJournal(), static fn(Proposal $p): bool => true, static fn(string $t): bool => true);
+        $consolidation = new Consolidation($this->store, new MemoryProposals($this->store, $this->analyzer, new ContentScreen(), 'k'), new InMemoryConsolidationJournal(), static fn(MemoryProposal $p): bool => true, static fn(string $t): bool => true);
         $consolidation->useEnrichment(new Enrichment($this->store, $this->analyzer, new ContentScreen(), new class($test) implements SleepEnricher {
             public function __construct(private readonly FindabilityTest $test) {}
 

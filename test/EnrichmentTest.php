@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace Mercurius\Memory\Test;
 
-use Mercurius\Memory\App\Aliases;
+use Mercurius\Memory\App\WordAliases;
 use Mercurius\Memory\App\Enrichment;
-use Mercurius\Memory\App\Proposals;
+use Mercurius\Memory\App\MemoryProposals;
 use Mercurius\Memory\App\Recall;
 use Mercurius\Memory\Domain\ContentScreen;
 use Mercurius\Memory\Domain\Fact;
-use Mercurius\Memory\Domain\Proposal;
+use Mercurius\Memory\Domain\MemoryProposal;
 use Mercurius\Memory\Domain\SleepEnricher;
 use Mercurius\Memory\Domain\TextAnalyzer;
-use Mercurius\Memory\Infrastructure\InMemoryAliasStore;
+use Mercurius\Memory\Infrastructure\InMemoryWordAliasStore;
 use Mercurius\Memory\Infrastructure\InMemoryMemoryStore;
 use PHPUnit\Framework\TestCase;
 
@@ -38,7 +38,7 @@ final class EnrichmentTest extends TestCase {
     }
 
     /** @param \Closure(Fact, bool): ?array{list<string>, list<list<string>>} $say */
-    private function enrichment(\Closure $say, ?Aliases $aliases = null): Enrichment {
+    private function enrichment(\Closure $say, ?WordAliases $wordAliases = null): Enrichment {
         return new Enrichment($this->store, $this->analyzer, new ContentScreen(static fn(string $t): bool => str_contains($t, 'sk-')), new class($say) implements SleepEnricher {
             public int $asked = 0;
 
@@ -53,7 +53,7 @@ final class EnrichmentTest extends TestCase {
             public function spent(): array {
                 return [1, 100, 0.0];
             }
-        }, fn(): bool => $this->translate, $aliases);
+        }, fn(): bool => $this->translate, $wordAliases);
     }
 
     /**
@@ -115,18 +115,18 @@ final class EnrichmentTest extends TestCase {
 
     public function testAPairOfSpellingsJoinsTheTable(): void {
         $this->add('Прокс на сервере pve-01 обновлён');
-        $aliases = new Aliases(new InMemoryAliasStore(), $this->analyzer, $this->store, new ContentScreen());
+        $wordAliases = new WordAliases(new InMemoryWordAliasStore(), $this->analyzer, $this->store, new ContentScreen());
 
-        [, , $lines] = $this->enrichment(static fn(): array => [[], [['прокс', 'proxmox'], ['кот', 'cat']]], $aliases)->run();
+        [, , $lines] = $this->enrichment(static fn(): array => [[], [['прокс', 'proxmox'], ['кот', 'cat']]], $wordAliases)->run();
 
         self::assertCount(1, $lines, 'only a pair with one word of the text');
-        self::assertStringContainsString('proxmox', $aliases->list());
+        self::assertStringContainsString('proxmox', $wordAliases->list());
     }
 
     public function testTheAgentsKeywordsStayWithTheFact(): void {
-        $proposals = new Proposals($this->store, $this->analyzer, new ContentScreen(), 'k');
+        $memoryProposals = new MemoryProposals($this->store, $this->analyzer, new ContentScreen(), 'k');
 
-        $proposals->propose(Proposal::ADD, null, 'Кластер стоит в Хельсинки', 'сказал', ['owner'], null, null, keywords: ['proxmox']);
+        $memoryProposals->propose(MemoryProposal::ADD, null, 'Кластер стоит в Хельсинки', 'сказал', ['owner'], null, null, keywords: ['proxmox']);
 
         $fact = $this->store->recent(['owner'], 1)[0] ?? null;
         self::assertSame(['proxmox'], $fact?->words);

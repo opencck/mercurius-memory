@@ -8,7 +8,7 @@ use Amp\PHPUnit\AsyncTestCase;
 use Mercurius\Memory\Domain\Fact;
 use Mercurius\Memory\Domain\Hrr;
 use Mercurius\Memory\Domain\MemoryStore;
-use Mercurius\Memory\Domain\Proposal;
+use Mercurius\Memory\Domain\MemoryProposal;
 
 /**
  * Behaviour every memory store must have: the in-memory fake locally, PostgreSQL on the server.
@@ -159,23 +159,23 @@ abstract class MemoryStoreContract extends AsyncTestCase {
     }
 
     public function testProposalIsDecidedOnce(): void {
-        $proposal = $this->store->propose(Proposal::ADD, null, $this->scope, 'Владелец пьёт кофе без сахара', 'сказал сам', null, null);
+        $memoryProposal = $this->store->propose(MemoryProposal::ADD, null, $this->scope, 'Владелец пьёт кофе без сахара', 'сказал сам', null, null);
 
-        self::assertSame(Proposal::PENDING, $proposal->status);
-        self::assertContains($proposal->id, array_map(static fn(Proposal $p): int => $p->id, $this->store->pending()));
-        self::assertSame(Proposal::APPROVED, $this->store->decide($proposal->id, Proposal::APPROVED)?->status);
-        self::assertNull($this->store->decide($proposal->id, Proposal::REJECTED), 'already decided');
-        self::assertNotContains($proposal->id, array_map(static fn(Proposal $p): int => $p->id, $this->store->pending()));
+        self::assertSame(MemoryProposal::PENDING, $memoryProposal->status);
+        self::assertContains($memoryProposal->id, array_map(static fn(MemoryProposal $p): int => $p->id, $this->store->pending()));
+        self::assertSame(MemoryProposal::APPROVED, $this->store->decide($memoryProposal->id, MemoryProposal::APPROVED)?->status);
+        self::assertNull($this->store->decide($memoryProposal->id, MemoryProposal::REJECTED), 'already decided');
+        self::assertNotContains($memoryProposal->id, array_map(static fn(MemoryProposal $p): int => $p->id, $this->store->pending()));
     }
 
     public function testForgettingRemovesProposalsAboutTheFact(): void {
         $text = 'Подсказка к PIN ' . $this->scope;
-        $added = $this->store->propose(Proposal::ADD, null, $this->scope, $text, 'r', null, null);
-        $this->store->decide($added->id, Proposal::APPROVED);
+        $added = $this->store->propose(MemoryProposal::ADD, null, $this->scope, $text, 'r', null, null);
+        $this->store->decide($added->id, MemoryProposal::APPROVED);
         $fact = $this->store->addFact($this->scope, Fact::KNOWLEDGE, $text, ['pin'], 0.8, Fact::AGENT_OWNER_CONFIRMED, null);
         $this->store->linkProposal($added->id, $fact->id);
         $this->store->setCard($added->id, '1', '10');
-        $again = $this->store->propose(Proposal::ADD, null, $this->scope, $text, 'r', null, null);
+        $again = $this->store->propose(MemoryProposal::ADD, null, $this->scope, $text, 'r', null, null);
         $this->store->setCard($again->id, '1', '11');
 
         self::assertEqualsCanonicalizing([['1', '10'], ['1', '11']], $this->store->cards($fact->id));
@@ -188,13 +188,13 @@ abstract class MemoryStoreContract extends AsyncTestCase {
         // spec: brief/memory.md#слияние — the proposal names both facts and the versions shown; forgetting the second does not take it
         $keep = $this->store->addFact($this->scope, Fact::KNOWLEDGE, 'Сервер pve-01 в Хельсинки', ['сервер'], 0.8, Fact::AGENT_OWNER_SAID, null);
         $drop = $this->store->addFact($this->scope, Fact::KNOWLEDGE, 'У pve-01 128 ГБ памяти', ['памят'], 0.8, Fact::AGENT_OWNER_SAID, null);
-        $merge = $this->store->propose(Proposal::MERGE, $keep->id, $this->scope, 'Сервер pve-01 в Хельсинки, 128 ГБ памяти', 'r', null, null, false, null, [], $drop->id, $keep->version, $drop->version);
+        $merge = $this->store->propose(MemoryProposal::MERGE, $keep->id, $this->scope, 'Сервер pve-01 в Хельсинки, 128 ГБ памяти', 'r', null, null, false, null, [], $drop->id, $keep->version, $drop->version);
 
         $read = $this->store->proposal($merge->id);
-        self::assertSame([Proposal::MERGE, $keep->id, $drop->id, $keep->version, $drop->version], [$read?->kind, $read?->factId, $read?->mergeWith, $read?->factVersion, $read?->mergeVersion]);
+        self::assertSame([MemoryProposal::MERGE, $keep->id, $drop->id, $keep->version, $drop->version], [$read?->kind, $read?->factId, $read?->mergeWith, $read?->factVersion, $read?->mergeVersion]);
         $this->store->setCard($merge->id, '1', '12');
         self::assertSame([['1', '12']], $this->store->cards($drop->id), 'the card shows the second fact too: forgetting it clears the card');
-        self::assertSame($drop->id, $this->store->decide($merge->id, Proposal::APPROVED)?->mergeWith, 'a decision keeps the merge');
+        self::assertSame($drop->id, $this->store->decide($merge->id, MemoryProposal::APPROVED)?->mergeWith, 'a decision keeps the merge');
         self::assertTrue($this->store->forgetFact($drop->id, 'fp3-' . $this->scope));
         $after = $this->store->proposal($merge->id);
         self::assertNotNull($after, 'the merge stays when its second fact is forgotten');
@@ -220,19 +220,19 @@ abstract class MemoryStoreContract extends AsyncTestCase {
         $this->store->endFact($fact->id, 'всё');
         self::assertNull($this->store->changeFact($fact->id, 'стало', ['стал'], 'x'));
 
-        $p = $this->store->propose(Proposal::SUMMARY, null, $this->scope, 'сводка', 'r', null, null);
-        $this->store->decide($p->id, Proposal::APPROVED);
+        $p = $this->store->propose(MemoryProposal::SUMMARY, null, $this->scope, 'сводка', 'r', null, null);
+        $this->store->decide($p->id, MemoryProposal::APPROVED);
         $this->store->reopen($p->id);
-        self::assertSame(Proposal::PENDING, $this->store->proposal($p->id)?->status);
+        self::assertSame(MemoryProposal::PENDING, $this->store->proposal($p->id)?->status);
     }
 
     public function testCoreKeepsTheLatestVersion(): void {
-        $before = $this->store->core('summary');
-        $this->store->setCore('summary', 'Первая ' . $this->scope);
-        $this->store->setCore('summary', 'Вторая ' . $this->scope);
+        $before = $this->store->core('core_summary');
+        $this->store->setCore('core_summary', 'Первая ' . $this->scope);
+        $this->store->setCore('core_summary', 'Вторая ' . $this->scope);
 
-        self::assertSame('Вторая ' . $this->scope, $this->store->core('summary'));
-        self::assertNotSame($before, $this->store->core('summary'));
+        self::assertSame('Вторая ' . $this->scope, $this->store->core('core_summary'));
+        self::assertNotSame($before, $this->store->core('core_summary'));
     }
 
     public function testRecallWindow(): void {

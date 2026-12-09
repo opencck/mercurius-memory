@@ -164,12 +164,12 @@ interface MemoryStore {
      * @param list<string> $keywords
      * @param ?int $mergeWith for a merge: the fact to forget; the versions are those of both facts the owner is shown
      */
-    public function propose(string $kind, ?int $factId, string $scope, string $text, string $reason, ?int $memberId, ?int $runId, bool $aboutPerson = false, ?string $provenance = null, array $keywords = [], ?int $mergeWith = null, ?int $factVersion = null, ?int $mergeVersion = null): Proposal;
+    public function propose(string $kind, ?int $factId, string $scope, string $text, string $reason, ?int $memberId, ?int $runId, bool $aboutPerson = false, ?string $provenance = null, array $keywords = [], ?int $mergeWith = null, ?int $factVersion = null, ?int $mergeVersion = null): MemoryProposal;
 
-    public function proposal(int $id): ?Proposal;
+    public function proposal(int $id): ?MemoryProposal;
 
     /** Moves a pending proposal to approved or rejected; null when it was decided already. */
-    public function decide(int $id, string $status): ?Proposal;
+    public function decide(int $id, string $status): ?MemoryProposal;
 
     public function setCard(int $id, string $chatId, string $messageId): void;
 
@@ -185,7 +185,7 @@ interface MemoryStore {
     /** An approved proposal whose change could not be applied goes back to pending. */
     public function reopen(int $id): void;
 
-    /** @return list<Proposal> */
+    /** @return list<MemoryProposal> */
     public function pending(): array;
 
     /** The current text of profile or summary; '' when none. */

@@ -8,7 +8,7 @@ use Amp\Postgres\PostgresLink;
 use Mercurius\Memory\Domain\Fact;
 use Mercurius\Memory\Domain\Hrr;
 use Mercurius\Memory\Domain\MemoryStore;
-use Mercurius\Memory\Domain\Proposal;
+use Mercurius\Memory\Domain\MemoryProposal;
 use Throwable;
 use UnexpectedValueException;
 
@@ -329,20 +329,20 @@ final class PostgresMemoryStore implements MemoryStore {
         return $this->db->execute('SELECT 1 AS found FROM fact_tombstones WHERE hmac = ?', [$fingerprint])->fetchRow() !== null;
     }
 
-    public function propose(string $kind, ?int $factId, string $scope, string $text, string $reason, ?int $memberId, ?int $runId, bool $aboutPerson = false, ?string $provenance = null, array $keywords = [], ?int $mergeWith = null, ?int $factVersion = null, ?int $mergeVersion = null): Proposal {
+    public function propose(string $kind, ?int $factId, string $scope, string $text, string $reason, ?int $memberId, ?int $runId, bool $aboutPerson = false, ?string $provenance = null, array $keywords = [], ?int $mergeWith = null, ?int $factVersion = null, ?int $mergeVersion = null): MemoryProposal {
         $row = $this->db->execute(
             'INSERT INTO memory_proposals (kind, fact_id, scope, text, reason, member_id, run_id, about_person, provenance, keywords, merge_with, fact_version, merge_version) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?::text[], ?, ?, ?) RETURNING ' . self::PROPOSAL,
             [$kind, $factId, $scope, $text, $reason, $memberId, $runId, $aboutPerson, $provenance, $keywords, $mergeWith, $factVersion, $mergeVersion],
-        )->fetchRow() ?? throw new UnexpectedValueException('Proposal was not created');
+        )->fetchRow() ?? throw new UnexpectedValueException('MemoryProposal was not created');
         return self::proposal_($row);
     }
 
-    public function proposal(int $id): ?Proposal {
+    public function proposal(int $id): ?MemoryProposal {
         $row = $this->db->execute('SELECT ' . self::PROPOSAL . ' FROM memory_proposals WHERE id = ?', [$id])->fetchRow();
         return $row === null ? null : self::proposal_($row);
     }
 
-    public function decide(int $id, string $status): ?Proposal {
+    public function decide(int $id, string $status): ?MemoryProposal {
         $row = $this->db->execute(
             "UPDATE memory_proposals SET status = ?, decided_at = now() WHERE id = ? AND status = 'pending' RETURNING " . self::PROPOSAL,
             [$status, $id],
@@ -375,11 +375,11 @@ final class PostgresMemoryStore implements MemoryStore {
     }
 
     public function pending(): array {
-        $proposals = [];
+        $memoryProposals = [];
         foreach ($this->db->query("SELECT " . self::PROPOSAL . " FROM memory_proposals WHERE status = 'pending' ORDER BY id") as $row) {
-            $proposals[] = self::proposal_($row);
+            $memoryProposals[] = self::proposal_($row);
         }
-        return $proposals;
+        return $memoryProposals;
     }
 
     public function core(string $section): string {
@@ -538,8 +538,8 @@ final class PostgresMemoryStore implements MemoryStore {
     }
 
     /** @param array<string, mixed> $row */
-    private static function proposal_(array $row): Proposal {
-        return new Proposal(
+    private static function proposal_(array $row): MemoryProposal {
+        return new MemoryProposal(
             self::int($row, 'id'),
             self::str($row, 'kind'),
             isset($row['fact_id']) ? self::int($row, 'fact_id') : null,

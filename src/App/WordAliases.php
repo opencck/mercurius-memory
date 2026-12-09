@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Mercurius\Memory\App;
 
-use Mercurius\Memory\Domain\AliasStore;
+use Mercurius\Memory\Domain\WordAliasStore;
 use Mercurius\Memory\Domain\Chinese;
 use Mercurius\Memory\Domain\ContentScreen;
 use Mercurius\Memory\Domain\MemoryStore;
@@ -19,13 +19,13 @@ use function Mercurius\Memory\t;
  *
  * spec: brief/memory.md#словари — the owner's table
  */
-final class Aliases {
+final class WordAliases {
     public const MAX_GROUPS = 500;
     public const MAX_WORDS = 8;
     private const WORD_MAX = 40;
 
     public function __construct(
-        private readonly AliasStore $store,
+        private readonly WordAliasStore $store,
         private readonly TextAnalyzer $analyzer,
         private readonly MemoryStore $memory,
         private readonly ContentScreen $screen,

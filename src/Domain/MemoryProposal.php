@@ -9,13 +9,13 @@ namespace Mercurius\Memory\Domain;
  *
  * spec: brief/memory.md#как-сделано-области-и-факты — new facts and edits of layer 1 go through the owner
  */
-final class Proposal {
+final class MemoryProposal {
     public const ADD = 'add';
     public const CHANGE = 'change';
     public const END = 'end';
     public const FORGET = 'forget';
-    public const PROFILE = 'profile';
-    public const SUMMARY = 'summary';
+    public const PROFILE = 'member_profile';
+    public const SUMMARY = 'core_summary';
     public const KINDS = [self::ADD, self::CHANGE, self::END, self::FORGET, self::PROFILE, self::SUMMARY];
     /** two facts into one: proposed by sleep only, not among the kinds the agent may ask for */
     public const MERGE = 'merge';

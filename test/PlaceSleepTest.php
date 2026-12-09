@@ -6,10 +6,10 @@ namespace Mercurius\Memory\Test;
 
 use Mercurius\Memory\App\Consolidation;
 use Mercurius\Memory\App\Enrichment;
-use Mercurius\Memory\App\Proposals;
+use Mercurius\Memory\App\MemoryProposals;
 use Mercurius\Memory\Domain\ContentScreen;
 use Mercurius\Memory\Domain\Fact;
-use Mercurius\Memory\Domain\Proposal;
+use Mercurius\Memory\Domain\MemoryProposal;
 use Mercurius\Memory\Domain\SleepEnricher;
 use Mercurius\Memory\Domain\SleepJudge;
 use Mercurius\Memory\Domain\SleepNotes;
@@ -52,7 +52,7 @@ final class PlaceSleepTest extends TestCase {
 
     /** @param list<array{string, list<string>}> $notes what the model writes for a place */
     private function night(array $notes = []): string {
-        $consolidation = new Consolidation($this->store, new Proposals($this->store, $this->analyzer, new ContentScreen(), 'k'), new InMemoryConsolidationJournal(), static fn(Proposal $p): bool => true, static fn(string $t): bool => true);
+        $consolidation = new Consolidation($this->store, new MemoryProposals($this->store, $this->analyzer, new ContentScreen(), 'k'), new InMemoryConsolidationJournal(), static fn(MemoryProposal $p): bool => true, static fn(string $t): bool => true);
         $test = $this;
         $consolidation->useJudge(new class($test) implements SleepJudge {
             public function __construct(private readonly PlaceSleepTest $test) {}

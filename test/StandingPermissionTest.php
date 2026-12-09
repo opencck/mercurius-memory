@@ -7,11 +7,11 @@ namespace Mercurius\Memory\Test;
 use Closure;
 use Mercurius\Memory\App\Consolidation;
 use Mercurius\Memory\App\LossGuard;
-use Mercurius\Memory\App\Proposals;
+use Mercurius\Memory\App\MemoryProposals;
 use Mercurius\Memory\Domain\ContentScreen;
 use Mercurius\Memory\Domain\Fact;
 use Mercurius\Memory\Domain\MergeVerifier;
-use Mercurius\Memory\Domain\Proposal;
+use Mercurius\Memory\Domain\MemoryProposal;
 use Mercurius\Memory\Domain\SleepEdit;
 use Mercurius\Memory\Domain\SleepJudge;
 use Mercurius\Memory\Domain\SleepMerger;
@@ -27,7 +27,7 @@ use function Mercurius\Memory\t;
 
 /**
  * The owner's standing permission: without it sleep only shows cards; with it a sure copy, merge or replacement is
- * made by sleep itself, ending a fact instead of forgetting it, in the report and undone by /dream undo. The loss guard
+ * made by sleep itself, ending a fact instead of forgetting it, in the report and undone by /sleep undo. The loss guard
  * does not take sleep's own edits for a loss.
  *
  * spec: brief/memory.md#постоянное-разрешение
@@ -38,7 +38,7 @@ final class StandingPermissionTest extends TestCase {
     private InMemorySleepEdits $edits;
     /** @var list<string> */
     private array $allowed = [];
-    /** @var list<Proposal> */
+    /** @var list<MemoryProposal> */
     private array $shown = [];
 
     protected function setUp(): void {
@@ -57,7 +57,7 @@ final class StandingPermissionTest extends TestCase {
      * @param ?bool $checked what the second model says of every merged text; null — there is no second model
      */
     private function sleep(?Closure $say = null, array $texts = [], ?bool $checked = true): Consolidation {
-        $consolidation = new Consolidation($this->store, new Proposals($this->store, $this->analyzer, new ContentScreen(), 'k'), new InMemoryConsolidationJournal(), function (Proposal $p): bool {
+        $consolidation = new Consolidation($this->store, new MemoryProposals($this->store, $this->analyzer, new ContentScreen(), 'k'), new InMemoryConsolidationJournal(), function (MemoryProposal $p): bool {
             $this->shown[] = $p;
             return true;
         }, static fn(string $t): bool => true);
@@ -105,7 +105,7 @@ final class StandingPermissionTest extends TestCase {
         $this->sleep()->run(true);
 
         self::assertCount(1, $this->shown);
-        self::assertSame([Proposal::FORGET, Proposal::SLEEP], [$this->shown[0]->kind, $this->shown[0]->provenance]);
+        self::assertSame([MemoryProposal::FORGET, MemoryProposal::SLEEP], [$this->shown[0]->kind, $this->shown[0]->provenance]);
         self::assertCount(2, $this->store->active(10));
     }
 
@@ -119,7 +119,7 @@ final class StandingPermissionTest extends TestCase {
 
         self::assertSame([], $this->shown, 'no card');
         self::assertFalse($this->store->fact($copy->id)?->active, 'ended, not forgotten');
-        self::assertStringContainsString('/dream undo 1', $report);
+        self::assertStringContainsString('/sleep undo 1', $report);
 
         self::assertSame(sprintf(t('app.consolidation.undone'), 1), $sleep->undo(1));
         self::assertTrue($this->store->fact($copy->id)?->active);
@@ -168,7 +168,7 @@ final class StandingPermissionTest extends TestCase {
         self::assertNotNull($before, 'the kept fact has the merged text');
         self::assertFalse($this->store->fact($ended)?->active);
         $versions = $this->store->versions($kept);
-        self::assertSame(Proposal::SLEEP, end($versions)['source'] ?? null);
+        self::assertSame(MemoryProposal::SLEEP, end($versions)['source'] ?? null);
 
         $sleep->undo(1);
         self::assertSame($before, $this->store->fact($kept)?->text, 'the text before the merge is back');
@@ -186,7 +186,7 @@ final class StandingPermissionTest extends TestCase {
 
         self::assertNull($this->edits->find(1), 'not made by itself');
         self::assertCount(1, $this->shown);
-        self::assertSame(Proposal::MERGE, $this->shown[0]->kind);
+        self::assertSame(MemoryProposal::MERGE, $this->shown[0]->kind);
     }
 
     public function testAMergeTheSecondModelRefusesIsNeitherMadeNorShown(): void {

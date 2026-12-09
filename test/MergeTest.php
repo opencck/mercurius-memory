@@ -6,10 +6,10 @@ namespace Mercurius\Memory\Test;
 
 use InvalidArgumentException;
 use Mercurius\Memory\App\MergeGuard;
-use Mercurius\Memory\App\Proposals;
+use Mercurius\Memory\App\MemoryProposals;
 use Mercurius\Memory\Domain\ContentScreen;
 use Mercurius\Memory\Domain\Fact;
-use Mercurius\Memory\Domain\Proposal;
+use Mercurius\Memory\Domain\MemoryProposal;
 use Mercurius\Memory\Domain\TextAnalyzer;
 use Mercurius\Memory\Infrastructure\InMemoryMemoryStore;
 use PHPUnit\Framework\TestCase;
@@ -25,12 +25,12 @@ use function Mercurius\Memory\t;
 final class MergeTest extends TestCase {
     private InMemoryMemoryStore $store;
     private TextAnalyzer $analyzer;
-    private Proposals $proposals;
+    private MemoryProposals $memoryProposals;
 
     protected function setUp(): void {
         $this->store = new InMemoryMemoryStore();
         $this->analyzer = new TextAnalyzer();
-        $this->proposals = new Proposals($this->store, $this->analyzer, new ContentScreen(), 'k');
+        $this->memoryProposals = new MemoryProposals($this->store, $this->analyzer, new ContentScreen(), 'k');
     }
 
     private function add(string $text, string $scope = 'owner'): Fact {
@@ -65,9 +65,9 @@ final class MergeTest extends TestCase {
     public function testAnAcceptedMergeRewritesTheKeptFactAndForgetsTheOther(): void {
         $keep = $this->add('Сервер pve-01 стоит в Хельсинки');
         $drop = $this->add('У pve-01 128 ГБ оперативной памяти');
-        $merge = $this->proposals->proposeMerge($keep, $drop, 'Сервер pve-01 стоит в Хельсинки, 128 ГБ памяти', 'сон');
+        $merge = $this->memoryProposals->proposeMerge($keep, $drop, 'Сервер pve-01 стоит в Хельсинки, 128 ГБ памяти', 'сон');
 
-        $decision = $this->proposals->decide($merge->id, true);
+        $decision = $this->memoryProposals->decide($merge->id, true);
 
         self::assertTrue($decision?->applied);
         $kept = $this->store->fact($keep->id);
@@ -85,10 +85,10 @@ final class MergeTest extends TestCase {
     public function testAMergeRefusesWhenAFactChangedSince(): void {
         $keep = $this->add('Сервер pve-01 стоит в Хельсинки');
         $drop = $this->add('У pve-01 128 ГБ памяти');
-        $merge = $this->proposals->proposeMerge($keep, $drop, 'Сервер pve-01 стоит в Хельсинки, 128 ГБ памяти', 'сон');
+        $merge = $this->memoryProposals->proposeMerge($keep, $drop, 'Сервер pve-01 стоит в Хельсинки, 128 ГБ памяти', 'сон');
         $this->store->changeFact($drop->id, 'У pve-01 256 ГБ памяти', ['памят'], 'докупили');
 
-        $decision = $this->proposals->decide($merge->id, true);
+        $decision = $this->memoryProposals->decide($merge->id, true);
 
         self::assertNotNull($decision);
         self::assertFalse($decision->applied);
@@ -99,10 +99,10 @@ final class MergeTest extends TestCase {
 
     public function testFactsOfTwoPlacesAreNotMerged(): void {
         $this->expectException(InvalidArgumentException::class);
-        $this->proposals->proposeMerge($this->add('Сервер pve-01 в Хельсинки'), $this->add('У pve-01 128 ГБ', 'project:1'), 'Сервер pve-01 в Хельсинки, 128 ГБ', 'сон');
+        $this->memoryProposals->proposeMerge($this->add('Сервер pve-01 в Хельсинки'), $this->add('У pve-01 128 ГБ', 'project:1'), 'Сервер pve-01 в Хельсинки, 128 ГБ', 'сон');
     }
 
     public function testAMergeIsNotAKindTheAgentMayAskFor(): void {
-        self::assertNotContains(Proposal::MERGE, Proposal::KINDS);
+        self::assertNotContains(MemoryProposal::MERGE, MemoryProposal::KINDS);
     }
 }

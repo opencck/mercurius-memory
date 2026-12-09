@@ -7,7 +7,7 @@ namespace Mercurius\Memory\Infrastructure;
 use Mercurius\Memory\Domain\Fact;
 use Mercurius\Memory\Domain\Hrr;
 use Mercurius\Memory\Domain\MemoryStore;
-use Mercurius\Memory\Domain\Proposal;
+use Mercurius\Memory\Domain\MemoryProposal;
 
 final class InMemoryMemoryStore implements MemoryStore {
     /** @var array<int, Fact> */
@@ -16,8 +16,8 @@ final class InMemoryMemoryStore implements MemoryStore {
     private array $history = [];
     /** @var array<string, true> */
     public array $tombstones = [];
-    /** @var array<int, Proposal> */
-    public array $proposals = [];
+    /** @var array<int, MemoryProposal> */
+    public array $memoryProposals = [];
     /** @var array<int, array{string, string}> */
     public array $cards = [];
     /** @var array<string, string> */
@@ -216,12 +216,12 @@ final class InMemoryMemoryStore implements MemoryStore {
             return false;
         }
         $text = $this->facts[$id]->text;
-        foreach ($this->proposals as $pid => $p) {
-            if ($p->factId === $id || ($p->factId === null && $p->kind === Proposal::ADD && $p->text === $text)) {
-                unset($this->proposals[$pid], $this->cards[$pid]);
+        foreach ($this->memoryProposals as $pid => $p) {
+            if ($p->factId === $id || ($p->factId === null && $p->kind === MemoryProposal::ADD && $p->text === $text)) {
+                unset($this->memoryProposals[$pid], $this->cards[$pid]);
             } elseif ($p->mergeWith === $id) {
                 // as ON DELETE SET NULL: a merge whose second fact is gone stays, and cannot be applied
-                $this->proposals[$pid] = $p->with(null, null, true);
+                $this->memoryProposals[$pid] = $p->with(null, null, true);
             }
         }
         unset($this->facts[$id], $this->history[$id]);
@@ -234,21 +234,21 @@ final class InMemoryMemoryStore implements MemoryStore {
         return isset($this->tombstones[$fingerprint]);
     }
 
-    public function propose(string $kind, ?int $factId, string $scope, string $text, string $reason, ?int $memberId, ?int $runId, bool $aboutPerson = false, ?string $provenance = null, array $keywords = [], ?int $mergeWith = null, ?int $factVersion = null, ?int $mergeVersion = null): Proposal {
+    public function propose(string $kind, ?int $factId, string $scope, string $text, string $reason, ?int $memberId, ?int $runId, bool $aboutPerson = false, ?string $provenance = null, array $keywords = [], ?int $mergeWith = null, ?int $factVersion = null, ?int $mergeVersion = null): MemoryProposal {
         $id = $this->nextProposal++;
-        return $this->proposals[$id] = new Proposal($id, $kind, $factId, $scope, $text, $reason, Proposal::PENDING, $memberId, $runId, $aboutPerson, time(), $provenance, $keywords, $mergeWith, $factVersion, $mergeVersion);
+        return $this->memoryProposals[$id] = new MemoryProposal($id, $kind, $factId, $scope, $text, $reason, MemoryProposal::PENDING, $memberId, $runId, $aboutPerson, time(), $provenance, $keywords, $mergeWith, $factVersion, $mergeVersion);
     }
 
-    public function proposal(int $id): ?Proposal {
-        return $this->proposals[$id] ?? null;
+    public function proposal(int $id): ?MemoryProposal {
+        return $this->memoryProposals[$id] ?? null;
     }
 
-    public function decide(int $id, string $status): ?Proposal {
-        $p = $this->proposals[$id] ?? null;
-        if ($p === null || $p->status !== Proposal::PENDING) {
+    public function decide(int $id, string $status): ?MemoryProposal {
+        $p = $this->memoryProposals[$id] ?? null;
+        if ($p === null || $p->status !== MemoryProposal::PENDING) {
             return null;
         }
-        return $this->proposals[$id] = $p->with($status);
+        return $this->memoryProposals[$id] = $p->with($status);
     }
 
     public function setCard(int $id, string $chatId, string $messageId): void {
@@ -256,17 +256,17 @@ final class InMemoryMemoryStore implements MemoryStore {
     }
 
     public function linkProposal(int $proposalId, int $factId): void {
-        $p = $this->proposals[$proposalId] ?? null;
+        $p = $this->memoryProposals[$proposalId] ?? null;
         if ($p !== null) {
-            $this->proposals[$proposalId] = $p->with(null, $factId);
+            $this->memoryProposals[$proposalId] = $p->with(null, $factId);
         }
     }
 
     public function cards(int $factId): array {
         $text = $this->facts[$factId]->text ?? null;
         $cards = [];
-        foreach ($this->proposals as $pid => $p) {
-            if (isset($this->cards[$pid]) && ($p->factId === $factId || $p->mergeWith === $factId || ($p->factId === null && $p->kind === Proposal::ADD && $p->text === $text))) {
+        foreach ($this->memoryProposals as $pid => $p) {
+            if (isset($this->cards[$pid]) && ($p->factId === $factId || $p->mergeWith === $factId || ($p->factId === null && $p->kind === MemoryProposal::ADD && $p->text === $text))) {
                 $cards[] = $this->cards[$pid];
             }
         }
@@ -274,14 +274,14 @@ final class InMemoryMemoryStore implements MemoryStore {
     }
 
     public function reopen(int $id): void {
-        $p = $this->proposals[$id] ?? null;
-        if ($p !== null && $p->status === Proposal::APPROVED) {
-            $this->proposals[$id] = $p->with(Proposal::PENDING);
+        $p = $this->memoryProposals[$id] ?? null;
+        if ($p !== null && $p->status === MemoryProposal::APPROVED) {
+            $this->memoryProposals[$id] = $p->with(MemoryProposal::PENDING);
         }
     }
 
     public function pending(): array {
-        return array_values(array_filter($this->proposals, static fn(Proposal $p): bool => $p->status === Proposal::PENDING));
+        return array_values(array_filter($this->memoryProposals, static fn(MemoryProposal $p): bool => $p->status === MemoryProposal::PENDING));
     }
 
     public function core(string $section): string {

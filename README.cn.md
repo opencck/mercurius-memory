@@ -16,9 +16,9 @@
 
 | 路径 | 内容 |
 |------|------|
-| `src/Domain/` | `Fact`、`Proposal`、`MemoryStore`（存储的窄接口）、`TextAnalyzer`（文本的键）、`Hrr`、`ContentScreen`（哪些内容不得成为事实） |
-| `src/App/` | `Recall`、`Proposals`、`CoreEntries`、`Consolidation`、`Corroboration`、`MemoryContext`、`Audience`、`Aliases`（所有者的同义词表，表中的词表示同一事物） |
-| `src/Infrastructure/` | `PostgresMemoryStore`、`PostgresConsolidationJournal`、`PostgresAliasStore`；供测试和小规模使用的 `InMemoryMemoryStore`、`InMemoryConsolidationJournal` 和 `InMemoryAliasStore` |
+| `src/Domain/` | `Fact`、`MemoryProposal`、`MemoryStore`（存储的窄接口）、`TextAnalyzer`（文本的键）、`Hrr`、`ContentScreen`（哪些内容不得成为事实） |
+| `src/App/` | `Recall`、`MemoryProposals`、`CoreEntries`、`Consolidation`、`Corroboration`、`MemoryContext`、`Audience`、`WordAliases`（词语对应：表示同一事物的词组） |
+| `src/Infrastructure/` | `PostgresMemoryStore`、`PostgresConsolidationJournal`、`PostgresWordAliasStore`；供测试和小规模使用的 `InMemoryMemoryStore`、`InMemoryConsolidationJournal` 和 `InMemoryWordAliasStore` |
 | `src/Testing/MemoryStoreContract.php` | 适用于所有 `MemoryStore` 的统一契约测试：用你的存储扩展它 |
 | `migrations/` | 记忆表的 SQL；`Migrations::directory()` 返回该文件夹 |
 | `resources/` | 英文文本；词典：俄语同根词（DerivBase.Ru，Apache 2.0）、繁体到简体汉字（OpenCC，Apache 2.0）、汉语词（jieba，MIT）、三种语言的外来词 |

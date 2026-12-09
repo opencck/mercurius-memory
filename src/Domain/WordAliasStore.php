@@ -9,7 +9,7 @@ namespace Mercurius\Memory\Domain;
  *
  * spec: brief/memory.md#словари
  */
-interface AliasStore {
+interface WordAliasStore {
     /** @return array<int, list<string>> the words of every group, by its number, oldest first */
     public function groups(): array;
 

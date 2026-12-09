@@ -92,7 +92,7 @@ final class TextAnalyzer {
     private static ?array $derivation = null;
 
     /** @var array<string, string> a key of a word of the owner's table => the key of its group */
-    private array $aliases = [];
+    private array $wordAliases = [];
 
     /**
      * Words that negate the word after them (a modal passes it on: «не может прийти»).
@@ -347,11 +347,11 @@ final class TextAnalyzer {
      * @param array<int|string, list<string>> $groups the words of each group, by its id
      */
     public function useAliases(array $groups): void {
-        $this->aliases = [];
+        $this->wordAliases = [];
         foreach ($groups as $id => $words) {
             foreach ($words as $word) {
                 foreach ($this->terms($word) as $term) {
-                    $this->aliases[$term[0]] = 'alias:' . $id;
+                    $this->wordAliases[$term[0]] = 'alias:' . $id;
                 }
             }
         }
@@ -363,8 +363,8 @@ final class TextAnalyzer {
      */
     private function aliased(array $term): array {
         foreach ($term as $key) {
-            if (isset($this->aliases[$key])) {
-                return [...$term, $this->aliases[$key]];
+            if (isset($this->wordAliases[$key])) {
+                return [...$term, $this->wordAliases[$key]];
             }
         }
         return $term;

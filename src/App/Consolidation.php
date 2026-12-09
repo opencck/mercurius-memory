@@ -9,7 +9,7 @@ use InvalidArgumentException;
 use Mercurius\Memory\Domain\ConsolidationJournal;
 use Mercurius\Memory\Domain\Fact;
 use Mercurius\Memory\Domain\MemoryStore;
-use Mercurius\Memory\Domain\Proposal;
+use Mercurius\Memory\Domain\MemoryProposal;
 use Mercurius\Memory\Domain\SleepEdit;
 use Mercurius\Memory\Domain\SleepEdits;
 use Mercurius\Memory\Domain\SleepJudge;
@@ -76,13 +76,13 @@ final class Consolidation {
     private static ?TextAnalyzer $analyzer = null;
 
     /**
-     * @param Closure(Proposal): bool $show sends a proposal's card to the owner
+     * @param Closure(MemoryProposal): bool $show sends a proposal's card to the owner
      * @param Closure(string): bool $tell writes to the owner; false when the message was not delivered
      * @param (Closure(): int)|null $now unix seconds
      */
     public function __construct(
         private readonly MemoryStore $store,
-        private readonly Proposals $proposals,
+        private readonly MemoryProposals $memoryProposals,
         private readonly ConsolidationJournal $journal,
         private readonly Closure $show,
         private readonly Closure $tell,
@@ -246,7 +246,7 @@ final class Consolidation {
         $text = t('app.consolidation.pamyat_nochnaya_proverka') . implode("\n\n", $report);
         // spec: brief/memory.md#консолидация-dreaming — a finding counts as shown only once the report reached the owner; an
         //       undelivered pass is a failed one, so the next night looks again even if memory did not change
-        // spec: brief/memory.md#консолидация-dreaming — /dream answers with the report; told as well, it came twice
+        // spec: brief/memory.md#консолидация-dreaming — /sleep answers with the report; told as well, it came twice
         $delivered = $answered || ($this->tell)($text);
         if ($delivered) {
             foreach ($pending as [$kind, $a, $b]) {
@@ -285,8 +285,8 @@ final class Consolidation {
                     }
                 }
                 try {
-                    $proposal = $this->proposals->propose(
-                        Proposal::FORGET,
+                    $memoryProposal = $this->memoryProposals->propose(
+                        MemoryProposal::FORGET,
                         $drop->id,
                         '',
                         sprintf(t('app.consolidation.nochnaya_proverka_povtoryaet_fakt'), $keep->id, self::cut($keep->text)),
@@ -299,10 +299,10 @@ final class Consolidation {
                     continue;
                 }
                 // the card is its own message: the pair counts as shown once the card reached the owner
-                if (($this->show)($proposal)) {
+                if (($this->show)($memoryProposal)) {
                     $this->journal->shown('duplicate', min($a->id, $b->id), max($a->id, $b->id));
                 }
-                return sprintf(t('app.consolidation.fakt_povtoryaet_predlozhil_zabyt_kartoch'), $drop->id, $keep->id, $drop->id, $proposal->id);
+                return sprintf(t('app.consolidation.fakt_povtoryaet_predlozhil_zabyt_kartoch'), $drop->id, $keep->id, $drop->id, $memoryProposal->id);
             }
         }
         return null;
@@ -431,7 +431,7 @@ final class Consolidation {
             if ($text === null) {
                 continue;
             }
-            if (MergeGuard::problem($keep, $drop, $text) !== null || $this->proposals->problem($text) !== null) {
+            if (MergeGuard::problem($keep, $drop, $text) !== null || $this->memoryProposals->problem($text) !== null) {
                 $refused++;
                 continue;
             }
@@ -461,14 +461,14 @@ final class Consolidation {
             }
             $cards--;
             try {
-                $proposal = $this->proposals->proposeMerge($keep, $drop, $text, sprintf(t('app.consolidation.merge_reason'), $keep->id, $drop->id));
+                $memoryProposal = $this->memoryProposals->proposeMerge($keep, $drop, $text, sprintf(t('app.consolidation.merge_reason'), $keep->id, $drop->id));
             } catch (InvalidArgumentException) {
                 $refused++;
                 continue;
             }
-            if (($this->show)($proposal)) {
+            if (($this->show)($memoryProposal)) {
                 $this->journal->shown('merge', min($keep->id, $drop->id), max($keep->id, $drop->id));
-                $lines[] = sprintf(t('app.consolidation.merge_card'), $keep->id, $drop->id, $proposal->id);
+                $lines[] = sprintf(t('app.consolidation.merge_card'), $keep->id, $drop->id, $memoryProposal->id);
             }
         }
         if ($refused > 0) {
@@ -531,13 +531,13 @@ final class Consolidation {
                     continue;
                 }
                 try {
-                    $proposal = $this->proposals->propose(Proposal::ADD, null, $text, t('app.consolidation.note_reason'), [$scope], null, null, keywords: $keywords, bySleep: true);
+                    $memoryProposal = $this->memoryProposals->propose(MemoryProposal::ADD, null, $text, t('app.consolidation.note_reason'), [$scope], null, null, keywords: $keywords, bySleep: true);
                 } catch (InvalidArgumentException) {
                     continue;
                 }
-                if ($proposal->factId !== null) {
+                if ($memoryProposal->factId !== null) {
                     $written++;
-                    $lines[] = sprintf(t('app.consolidation.noted'), $proposal->factId, $scope, self::cut($text));
+                    $lines[] = sprintf(t('app.consolidation.noted'), $memoryProposal->factId, $scope, self::cut($text));
                 }
             }
         }
@@ -549,8 +549,8 @@ final class Consolidation {
         if ($this->edits === null) {
             return null;
         }
-        $keys = array_values(array_unique([...$this->proposals->keysOf($text, [...$keep->words, ...$drop->words]), ...$keep->keys, ...$drop->keys]));
-        $changed = $this->store->changeFact($keep->id, $text, $keys, sprintf(t('app.consolidation.auto_merge_reason'), $drop->id), Proposal::SLEEP, array_values(array_unique([...$keep->words, ...$drop->words])));
+        $keys = array_values(array_unique([...$this->memoryProposals->keysOf($text, [...$keep->words, ...$drop->words]), ...$keep->keys, ...$drop->keys]));
+        $changed = $this->store->changeFact($keep->id, $text, $keys, sprintf(t('app.consolidation.auto_merge_reason'), $drop->id), MemoryProposal::SLEEP, array_values(array_unique([...$keep->words, ...$drop->words])));
         if ($changed === null) {
             return null;
         }
@@ -582,7 +582,7 @@ final class Consolidation {
             if ($kept === null || !$kept->active || $kept->version !== $edit->keptVersion || $before === null) {
                 return sprintf(t('app.consolidation.undo_moved_on'), $id, $edit->kept);
             }
-            $this->store->changeFact($kept->id, $before, $this->proposals->keysOf($before, $kept->words), t('app.consolidation.undo_reason'), Proposal::SLEEP);
+            $this->store->changeFact($kept->id, $before, $this->memoryProposals->keysOf($before, $kept->words), t('app.consolidation.undo_reason'), MemoryProposal::SLEEP);
         }
         if ($edit->ended !== null) {
             $this->store->restoreFact($edit->ended, t('app.consolidation.undo_reason'));
@@ -594,8 +594,8 @@ final class Consolidation {
     /** @return array<int, true> facts a pending card already asks about */
     private function busy(): array {
         $busy = [];
-        foreach ($this->store->pending() as $proposal) {
-            foreach ([$proposal->factId, $proposal->mergeWith] as $id) {
+        foreach ($this->store->pending() as $memoryProposal) {
+            foreach ([$memoryProposal->factId, $memoryProposal->mergeWith] as $id) {
                 if ($id !== null) {
                     $busy[$id] = true;
                 }
@@ -610,13 +610,13 @@ final class Consolidation {
             return null;
         }
         try {
-            $proposal = $this->proposals->propose(Proposal::FORGET, $drop->id, '', sprintf(t($reason), $keep->id, self::cut($keep->text)), [$drop->scope], null, null, bySleep: true);
+            $memoryProposal = $this->memoryProposals->propose(MemoryProposal::FORGET, $drop->id, '', sprintf(t($reason), $keep->id, self::cut($keep->text)), [$drop->scope], null, null, bySleep: true);
         } catch (InvalidArgumentException) {
             return null;
         }
-        if (($this->show)($proposal)) {
+        if (($this->show)($memoryProposal)) {
             $this->journal->shown('duplicate', min($keep->id, $drop->id), max($keep->id, $drop->id));
-            return $proposal->id;
+            return $memoryProposal->id;
         }
         return null;
     }

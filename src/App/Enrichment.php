@@ -45,7 +45,7 @@ final class Enrichment {
         private readonly ContentScreen $screen,
         private readonly SleepEnricher $enricher,
         private readonly Closure $translate,
-        private readonly ?Aliases $aliases = null,
+        private readonly ?WordAliases $wordAliases = null,
     ) {}
 
     /**
@@ -90,7 +90,7 @@ final class Enrichment {
                 $added += count($words);
             }
             foreach ($answer[1] as $pair) {
-                if ($spellings >= self::SPELLINGS || $this->aliases === null) {
+                if ($spellings >= self::SPELLINGS || $this->wordAliases === null) {
                     break;
                 }
                 $line = $this->spelling($fact, $pair);
@@ -154,7 +154,7 @@ final class Enrichment {
      * @param list<string> $pair
      */
     private function spelling(Fact $fact, array $pair): ?string {
-        if (count($pair) !== 2 || $this->aliases === null) {
+        if (count($pair) !== 2 || $this->wordAliases === null) {
             return null;
         }
         $text = ' ' . mb_strtolower(preg_replace('~[^\p{L}\p{N}]+~u', ' ', $fact->text) ?? '') . ' ';
@@ -164,7 +164,7 @@ final class Enrichment {
         if ($a === $b || $inA === $inB) {
             return null;
         }
-        [$changed, $said] = $this->aliases->add([$a, $b], null);
+        [$changed, $said] = $this->wordAliases->add([$a, $b], null);
         return $changed ? sprintf(t('app.consolidation.spelling_added'), $said) : null;
     }
 }
