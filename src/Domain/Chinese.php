@@ -113,7 +113,7 @@ final class Chinese {
     /**
      * The keys of a run of Chinese characters (folded), as words of search: each word of the dictionary with the pairs
      * of its characters; a one-character word alone when it means something, with the pair it makes across the edge
-     * of its neighbour (税 in 每季报税 is also 报税: the split of a fact and of a question may differ); two meaningful
+     * of the word next to it (税 in 每季报税 is also 报税: the split of a fact and of a question may differ); two meaningful
      * one-character words side by side as a pair (a name the dictionary lacks: 林芳). Grammar is not a key.
      *
      * @return list<non-empty-list<string>>
