@@ -7,7 +7,7 @@ namespace Mercurius\Memory\App;
 /**
  * Which memory a conversation may see: what is known is disclosed by the weakest listener.
  *
- * spec: brief/participants.md#контекст-по-месту-и-аудитории — the owner's facts never reach a group or another member
+ * spec: brief/members.md#контекст-по-месту-и-аудитории — the owner's facts never reach a group or another member
  */
 final class Audience {
     public const AGENT_OWNER = 'owner';
